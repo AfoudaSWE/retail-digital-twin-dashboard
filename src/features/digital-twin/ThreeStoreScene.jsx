@@ -3,114 +3,107 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 export const STORE_ZONES = [
-  { id: 'electronics', x: 30, y: 30, w: 240, h: 190, label: 'Electronics' },
-  { id: 'mobile', x: 290, y: 30, w: 220, h: 190, label: 'Mobile' },
-  { id: 'accessories', x: 530, y: 30, w: 230, h: 190, label: 'Accessories' },
-  { id: 'promo', x: 30, y: 240, w: 240, h: 150, label: 'Promotions' },
-  { id: 'service', x: 530, y: 240, w: 230, h: 100, label: 'Customer service' },
-  { id: 'checkout', x: 290, y: 340, w: 470, h: 130, label: 'Checkout' },
-  { id: 'storage', x: 30, y: 400, w: 160, h: 80, label: 'Storage' },
-  { id: 'entrance', x: 350, y: 500, w: 100, h: 60, label: 'Entrance' },
+  { id: 'entrance', x: 0.5, y: 6.5, w: 3, h: 5, label: 'Entrance' },
+  { id: 'mobiles_section', x: 4, y: 1, w: 5.5, h: 6.5, label: 'Mobiles' },
+  { id: 'laptops_section', x: 10, y: 1, w: 5.5, h: 6.5, label: 'Laptops' },
+  { id: 'accessories_section', x: 16, y: 1, w: 7, h: 6.5, label: 'Accessories' },
+  { id: 'checkout_1', x: 4, y: 9, w: 19, h: 4, label: 'Checkout 1' },
 ];
 
-const SCALE = 40;
 const COLORS = {
-  electronics: 0xf97316,
-  mobile: 0xfb923c,
-  accessories: 0xfdba74,
-  promo: 0xea580c,
-  service: 0xffa45b,
-  checkout: 0xf97316,
-  storage: 0x71717a,
-  entrance: 0xf97316,
+  entrance: 0x38bdf8,
+  mobiles_section: 0xf97316,
+  laptops_section: 0xfb923c,
+  accessories_section: 0xfdba74,
+  checkout_1: 0xf59e0b,
 };
 
-const toWorld = (x, y) => ({ x: (x - 400) / SCALE, z: (y - 290) / SCALE });
+const toWorld = (x, y, floorPlan = { width_m: 24, height_m: 18 }) => ({
+  x: x - floorPlan.width_m / 2,
+  z: y - floorPlan.height_m / 2,
+});
 
 function box(w, h, d, color, options = {}) {
-  const materialOptions = {
+  const material = new THREE.MeshStandardMaterial({
     color,
     roughness: options.roughness ?? 0.55,
     metalness: options.metalness ?? 0.12,
     opacity: options.opacity ?? 1,
+    transparent: options.transparent ?? false,
     emissive: options.emissive ?? 0x000000,
     emissiveIntensity: options.emissiveIntensity ?? 0,
-  };
-  if (typeof options.transparent === 'boolean') materialOptions.transparent = options.transparent;
-  const material = new THREE.MeshStandardMaterial(materialOptions);
+  });
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
   mesh.castShadow = options.castShadow ?? true;
   mesh.receiveShadow = options.receiveShadow ?? true;
   return mesh;
 }
 
-function makeLabel(text, accent = '#f97316') {
+function makeLabel(text, accent = '#f97316', width = 3.4) {
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
+  canvas.width = 640;
   canvas.height = 112;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = 'rgba(9,9,11,.84)';
-  if (typeof ctx.roundRect === 'function') {
-    ctx.beginPath();
-    ctx.roundRect(4, 4, 504, 104, 22);
-    ctx.fill();
-  } else {
-    ctx.fillRect(4, 4, 504, 104);
-  }
+  ctx.fillStyle = 'rgba(9,9,11,.88)';
+  ctx.beginPath();
+  if (typeof ctx.roundRect === 'function') ctx.roundRect(4, 4, 632, 104, 22);
+  else ctx.rect(4, 4, 632, 104);
+  ctx.fill();
   ctx.strokeStyle = accent;
   ctx.lineWidth = 3;
   ctx.stroke();
-  ctx.font = '600 36px Inter, Arial';
+  ctx.font = '600 34px Inter, Arial';
   ctx.fillStyle = '#fafafa';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, 256, 57);
+  ctx.fillText(text, 320, 57);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false }));
-  sprite.scale.set(3.5, 0.77, 1);
+  sprite.scale.set(width, 0.6, 1);
   return sprite;
 }
 
-function addPerson(parent, person, kind, selected, animated) {
-  const pos = toWorld(person.x, person.y);
+function addPerson(parent, person, selected, animated, floorPlan) {
+  const position = toWorld(person.x, person.y, floorPlan);
   const group = new THREE.Group();
-  const color = kind === 'staff' ? 0xf97316 : person.queueStatus ? 0xfbbf24 : 0xf4f4f5;
+  const isQueued = person.zone === 'checkout_1';
+  const color = person.isStaff ? 0xf97316 : person.willPurchase ? 0x22c55e : isQueued ? 0xfbbf24 : 0xf4f4f5;
   const body = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.11, 0.26, 4, 8),
-    new THREE.MeshStandardMaterial({ color, roughness: 0.42, emissive: color, emissiveIntensity: 0.08 }),
+    new THREE.CapsuleGeometry(0.13, 0.32, 4, 8),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.4, emissive: color, emissiveIntensity: 0.12 }),
   );
-  body.position.y = 0.35;
+  body.position.y = 0.4;
   body.castShadow = true;
   group.add(body);
 
+  const direction = new THREE.Mesh(
+    new THREE.ConeGeometry(0.09, 0.25, 8),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85 }),
+  );
+  direction.rotation.x = Math.PI / 2;
+  direction.position.set(0, 0.12, -0.28);
+  group.add(direction);
+
   const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.19, 0.24, 24),
-    new THREE.MeshBasicMaterial({ color: kind === 'staff' ? 0xf97316 : 0xffffff, transparent: true, opacity: selected ? 1 : 0.34, side: THREE.DoubleSide }),
+    new THREE.RingGeometry(0.22, 0.28, 28),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: selected ? 1 : 0.36, side: THREE.DoubleSide }),
   );
   ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.018;
+  ring.position.y = 0.02;
   group.add(ring);
 
-  group.position.set(pos.x, 0.05, pos.z);
-  group.userData = { type: kind, id: person.id };
+  group.position.set(position.x, 0.05, position.z);
+  group.rotation.y = THREE.MathUtils.degToRad(person.heading ?? 0);
+  group.userData = { type: person.isStaff ? 'staff' : 'customer', id: person.id };
   group.traverse(child => { child.userData = group.userData; });
   parent.add(group);
-  animated.push({ group, phase: (person.x + person.y) * 0.03, ring });
+  animated.push({ group, phase: (person.x + person.y) * 0.2, ring });
 }
 
 export default function ThreeStoreScene({
-  state,
-  selectedZone,
-  selectedCustomer,
-  onSelectZone,
-  onSelectCustomer,
-  showHeatmap,
-  showSensors,
-  showShelves,
-  showTrails,
-  zoom,
-  paused,
+  state, selectedZone, selectedCustomer, onSelectZone, onSelectCustomer,
+  showHeatmap, showSensors, showShelves, showTrails, zoom, paused,
 }) {
   const mountRef = useRef(null);
   const engineRef = useRef(null);
@@ -120,70 +113,64 @@ export default function ThreeStoreScene({
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return undefined;
-
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x09090b);
-    scene.fog = new THREE.FogExp2(0x09090b, 0.028);
-
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-    camera.position.set(13.5, 15.5, 16.5);
-    camera.lookAt(0, 0, 0.5);
+    scene.fog = new THREE.FogExp2(0x09090b, 0.023);
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 120);
+    camera.position.set(18, 22, 24);
+    camera.lookAt(0, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.domElement.style.display = 'block';
-    renderer.domElement.style.width = '100%';
-    renderer.domElement.style.height = '100%';
-    renderer.domElement.setAttribute('aria-label', 'Interactive 3D store visualization');
+    renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
+    renderer.domElement.setAttribute('aria-label', 'Interactive 3D replay of store camera tracking data');
     mount.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.target.set(0, 0, 0.5);
-    controls.minDistance = 8;
-    controls.maxDistance = 36;
-    controls.maxPolarAngle = Math.PI * 0.46;
-    controls.minPolarAngle = Math.PI * 0.16;
+    controls.target.set(0, 0, 0);
+    controls.minDistance = 12;
+    controls.maxDistance = 48;
+    controls.maxPolarAngle = Math.PI * 0.47;
+    controls.minPolarAngle = Math.PI * 0.15;
     controls.screenSpacePanning = false;
     controls.update();
 
-    scene.add(new THREE.HemisphereLight(0xfff7ed, 0x111118, 2.1));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-    keyLight.position.set(-7, 15, 8);
+    scene.add(new THREE.HemisphereLight(0xfff7ed, 0x111118, 2.2));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+    keyLight.position.set(-9, 19, 11);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(2048, 2048);
-    keyLight.shadow.camera.left = -14;
-    keyLight.shadow.camera.right = 14;
-    keyLight.shadow.camera.top = 14;
-    keyLight.shadow.camera.bottom = -14;
+    keyLight.shadow.camera.left = -16;
+    keyLight.shadow.camera.right = 16;
+    keyLight.shadow.camera.top = 16;
+    keyLight.shadow.camera.bottom = -16;
     scene.add(keyLight);
-    const orangeLight = new THREE.PointLight(0xf97316, 18, 24, 2);
-    orangeLight.position.set(0, 6, -3);
-    scene.add(orangeLight);
+    const accentLight = new THREE.PointLight(0xf97316, 20, 30, 2);
+    accentLight.position.set(0, 7, -4);
+    scene.add(accentLight);
 
-    const floor = box(21.2, 0.25, 15.5, 0x202024, { roughness: 0.82, metalness: 0.05, emissive: 0xf97316, emissiveIntensity: 0.012 });
+    const floor = box(24.4, 0.24, 18.4, 0x202024, { roughness: 0.84, metalness: 0.04 });
     floor.position.y = -0.16;
-    floor.receiveShadow = true;
     scene.add(floor);
-
-    const grid = new THREE.GridHelper(20, 40, 0x3f3f46, 0x27272a);
+    const grid = new THREE.GridHelper(24, 48, 0x52525b, 0x27272a);
     grid.position.y = -0.025;
     grid.material.transparent = true;
-    grid.material.opacity = 0.33;
+    grid.material.opacity = 0.3;
     scene.add(grid);
 
-    const wallMaterial = { roughness: 0.7, metalness: 0.08 };
-    const backWall = box(21, 1.4, 0.16, 0x27272a, wallMaterial);
-    backWall.position.set(0, 0.7, -7.5);
+    const wallOptions = { roughness: 0.72, metalness: 0.08 };
+    const backWall = box(24.4, 1.4, 0.16, 0x27272a, wallOptions);
+    backWall.position.set(0, 0.7, -9.1);
     scene.add(backWall);
-    [-10.5, 10.5].forEach(x => {
-      const side = box(0.16, 1.4, 15, 0x27272a, wallMaterial);
+    [-12.1, 12.1].forEach(x => {
+      const side = box(0.16, 1.4, 18.2, 0x27272a, wallOptions);
       side.position.set(x, 0.7, 0);
       scene.add(side);
     });
@@ -192,60 +179,52 @@ export default function ThreeStoreScene({
     scene.add(dynamicGroup);
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
-
     const handlePointer = event => {
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hit = raycaster.intersectObjects(dynamicGroup.children, true)
-        .find(item => item.object.userData?.type);
+      const hit = raycaster.intersectObjects(dynamicGroup.children, true).find(item => item.object.userData?.type);
       if (!hit) return;
       const { type, id } = hit.object.userData;
       if (type === 'zone') onSelectZone(id);
-      if (type === 'customer') onSelectCustomer(id);
+      if (type === 'customer' || type === 'staff') onSelectCustomer(id);
     };
     renderer.domElement.addEventListener('pointerup', handlePointer);
 
     const resize = () => {
-      const width = mount.clientWidth;
-      const height = mount.clientHeight;
-      if (!width || !height) return;
-      renderer.setSize(width, height, true);
-      camera.aspect = width / height;
+      if (!mount.clientWidth || !mount.clientHeight) return;
+      renderer.setSize(mount.clientWidth, mount.clientHeight, true);
+      camera.aspect = mount.clientWidth / mount.clientHeight;
       camera.updateProjectionMatrix();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(mount);
     resize();
-
-    let frame;
-    const timer = new THREE.Timer();
-    timer.connect(document);
-    engineRef.current = { scene, camera, renderer, controls, dynamicGroup, animated: [] };
+    let animationFrame;
+    const clock = new THREE.Clock();
+    engineRef.current = { camera, renderer, controls, dynamicGroup, animated: [] };
     const render = () => {
-      frame = requestAnimationFrame(render);
-      timer.update();
-      const elapsed = timer.getElapsed();
-      if (!pausedRef.current) {
-        engineRef.current?.animated.forEach(({ group, phase, ring }) => {
-          group.position.y = Math.sin(elapsed * 2.2 + phase) * 0.025;
-          ring.rotation.z = elapsed * 0.35 + phase;
-        });
-      }
+      animationFrame = requestAnimationFrame(render);
+      const elapsed = clock.getElapsedTime();
+      if (!pausedRef.current) engineRef.current?.animated.forEach(({ group, phase, ring }) => {
+        group.position.y = Math.sin(elapsed * 2.2 + phase) * 0.025;
+        ring.rotation.z = elapsed * 0.35 + phase;
+      });
       controls.update();
       renderer.render(scene, camera);
     };
     render();
+
     return () => {
-      cancelAnimationFrame(frame);
-      timer.dispose();
+      cancelAnimationFrame(animationFrame);
       observer.disconnect();
       renderer.domElement.removeEventListener('pointerup', handlePointer);
       controls.dispose();
       scene.traverse(object => {
+        object.material?.map?.dispose?.();
         object.geometry?.dispose();
-        if (Array.isArray(object.material)) object.material.forEach(m => m.dispose());
+        if (Array.isArray(object.material)) object.material.forEach(material => material.dispose());
         else object.material?.dispose();
       });
       renderer.dispose();
@@ -259,109 +238,102 @@ export default function ThreeStoreScene({
     if (!engine || !state) return;
     const { dynamicGroup } = engine;
     dynamicGroup.traverse(object => {
-      object.geometry?.dispose();
-      if (Array.isArray(object.material)) object.material.forEach(m => m.dispose());
-      else object.material?.dispose();
       object.material?.map?.dispose?.();
+      object.geometry?.dispose();
+      if (Array.isArray(object.material)) object.material.forEach(material => material.dispose());
+      else object.material?.dispose();
     });
     dynamicGroup.clear();
     engine.animated = [];
+    const floorPlan = state.floorPlan;
 
     STORE_ZONES.forEach(zone => {
-      const center = toWorld(zone.x + zone.w / 2, zone.y + zone.h / 2);
-      const width = zone.w / SCALE;
-      const depth = zone.h / SCALE;
+      const center = toWorld(zone.x + zone.w / 2, zone.y + zone.h / 2, floorPlan);
       const occupancy = state.zoneOccupancy[zone.id];
       const selected = selectedZone === zone.id;
-      const intensity = Math.min((occupancy?.utilization || 0) / 100, 1);
+      const intensity = occupancy?.heatmapIntensity ?? 0;
       const zoneColor = showHeatmap
-        ? new THREE.Color().setHSL(0.08 - intensity * 0.08, 0.9, 0.5)
+        ? new THREE.Color().setHSL(0.1 - Math.min(intensity, 1) * 0.1, 0.92, 0.5)
         : new THREE.Color(COLORS[zone.id]);
-      const plate = box(width - 0.18, 0.07, depth - 0.18, zoneColor, {
+      const plate = box(zone.w - 0.18, 0.07, zone.h - 0.18, zoneColor, {
         transparent: true,
-        opacity: showHeatmap ? 0.2 + intensity * 0.42 : selected ? 0.34 : 0.12,
+        opacity: showHeatmap ? 0.18 + intensity * 0.5 : selected ? 0.36 : 0.11,
         emissive: zoneColor,
-        emissiveIntensity: selected ? 0.42 : 0.12,
+        emissiveIntensity: selected ? 0.45 : showHeatmap ? intensity * 0.25 : 0.1,
         castShadow: false,
       });
       plate.position.set(center.x, 0.005, center.z);
       plate.userData = { type: 'zone', id: zone.id };
       dynamicGroup.add(plate);
-
       const border = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.BoxGeometry(width - 0.12, 0.09, depth - 0.12)),
-        new THREE.LineBasicMaterial({ color: zoneColor, transparent: true, opacity: selected ? 1 : 0.34 }),
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(zone.w - 0.12, 0.09, zone.h - 0.12)),
+        new THREE.LineBasicMaterial({ color: zoneColor, transparent: true, opacity: selected ? 1 : 0.38 }),
       );
       border.position.set(center.x, 0.015, center.z);
       border.userData = { type: 'zone', id: zone.id };
       dynamicGroup.add(border);
-
-      const label = makeLabel(`${zone.label}  ·  ${occupancy?.currentCount ?? 0}`);
-      label.position.set(center.x, 1.0, center.z - depth * 0.32);
+      const label = makeLabel(`${zone.label}  ·  ${occupancy?.currentCount ?? 0}`, `#${zoneColor.getHexString()}`);
+      label.position.set(center.x, 1.05, center.z - zone.h * 0.32);
       dynamicGroup.add(label);
     });
 
-    if (showShelves) {
-      state.shelves.forEach(shelf => {
-        const pos = toWorld(shelf.x + shelf.w / 2, shelf.y + shelf.h / 2);
-        const color = shelf.stock === 'good' ? 0x3f3f46 : shelf.stock === 'low' ? 0xf59e0b : 0xef4444;
-        const unit = box(shelf.w / SCALE, 0.55, Math.max(shelf.h / SCALE, 0.25), color, {
-          roughness: 0.35,
-          metalness: 0.45,
-          emissive: color,
-          emissiveIntensity: shelf.stock === 'good' ? 0.04 : 0.22,
-        });
-        unit.position.set(pos.x, 0.28, pos.z);
-        dynamicGroup.add(unit);
-      });
-    }
+    if (showShelves) state.shelves.forEach(shelf => {
+      const center = toWorld(shelf.x + shelf.w / 2, shelf.y + shelf.h / 2, floorPlan);
+      const fixture = box(shelf.w, 0.58, shelf.h, 0x3f3f46, { roughness: 0.36, metalness: 0.42, emissive: 0xf97316, emissiveIntensity: 0.035 });
+      fixture.position.set(center.x, 0.29, center.z);
+      dynamicGroup.add(fixture);
+    });
 
     state.posTerminals.forEach(pos => {
-      const world = toWorld(pos.x, pos.y);
+      const world = toWorld(pos.x, pos.y, floorPlan);
       const color = pos.status === 'busy' ? 0xf97316 : pos.status === 'offline' ? 0xef4444 : 0x71717a;
-      const terminal = box(0.72, 0.58, 0.46, color, { metalness: 0.5, roughness: 0.28, emissive: color, emissiveIntensity: 0.12 });
-      terminal.position.set(world.x, 0.3, world.z);
+      const terminal = box(0.8, 0.65, 0.52, color, { metalness: 0.5, roughness: 0.28, emissive: color, emissiveIntensity: 0.16 });
+      terminal.position.set(world.x, 0.33, world.z);
       dynamicGroup.add(terminal);
-      const label = makeLabel(`${pos.id.toUpperCase()} · Q${pos.queueLength}`, '#fb923c');
-      label.scale.set(1.55, 0.34, 1);
-      label.position.set(world.x, 1.05, world.z);
+      const label = makeLabel(`CHECKOUT · Q${pos.queueLength}`, '#fb923c', 2.4);
+      label.position.set(world.x, 1.15, world.z);
       dynamicGroup.add(label);
     });
 
-    if (showSensors) {
-      state.cameras.forEach(cam => {
-        const world = toWorld(cam.x, cam.y);
-        const cameraGroup = new THREE.Group();
-        const mast = box(0.07, 1.15, 0.07, 0x52525b, { metalness: 0.75 });
-        mast.position.y = 0.58;
-        const sensor = new THREE.Mesh(
-          new THREE.SphereGeometry(0.13, 14, 10),
-          new THREE.MeshStandardMaterial({ color: cam.status === 'online' ? 0x22c55e : 0xef4444, emissive: cam.status === 'online' ? 0x22c55e : 0xef4444, emissiveIntensity: 0.65 }),
-        );
-        sensor.position.y = 1.15;
-        cameraGroup.add(mast, sensor);
-        cameraGroup.position.set(world.x, 0, world.z);
-        dynamicGroup.add(cameraGroup);
-      });
-    }
+    if (showSensors) state.cameras.forEach(sensorData => {
+      const world = toWorld(sensorData.x, sensorData.y, floorPlan);
+      const cameraGroup = new THREE.Group();
+      const mast = box(0.08, 1.25, 0.08, 0x52525b, { metalness: 0.75 });
+      mast.position.y = 0.63;
+      const color = sensorData.status === 'online' ? 0x22c55e : 0xef4444;
+      const sensor = new THREE.Mesh(
+        new THREE.SphereGeometry(0.15, 14, 10),
+        new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.7 }),
+      );
+      sensor.position.y = 1.26;
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(1.5, 3.8, 28, 1, true),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.035, side: THREE.DoubleSide, depthWrite: false }),
+      );
+      cone.rotation.x = Math.PI;
+      cone.position.y = -0.7;
+      cameraGroup.add(mast, sensor, cone);
+      cameraGroup.position.set(world.x, 0, world.z);
+      dynamicGroup.add(cameraGroup);
+    });
 
-    if (showTrails) {
-      state.customers.forEach(customer => {
-        const world = toWorld(customer.x, customer.y);
-        const zone = STORE_ZONES.find(item => item.id === customer.zone);
-        if (!zone) return;
-        const center = toWorld(zone.x + zone.w / 2, zone.y + zone.h / 2);
-        const geometry = new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(center.x, 0.08, center.z),
-          new THREE.Vector3(world.x, 0.08, world.z),
-        ]);
-        const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.18 }));
-        dynamicGroup.add(line);
+    if (showTrails) [...state.customers, ...state.staff].forEach(person => {
+      if (person.pathTrace.length < 2) return;
+      const points = person.pathTrace.map(point => {
+        const world = toWorld(point.x, point.y, floorPlan);
+        return new THREE.Vector3(world.x, 0.1, world.z);
       });
-    }
+      const color = person.isStaff ? 0xf97316 : person.willPurchase ? 0x22c55e : 0xffffff;
+      const trail = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(points),
+        new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.55 }),
+      );
+      dynamicGroup.add(trail);
+    });
 
-    state.customers.forEach(customer => addPerson(dynamicGroup, customer, 'customer', selectedCustomer === customer.id, engine.animated));
-    state.staff.forEach(person => addPerson(dynamicGroup, person, 'staff', false, engine.animated));
+    [...state.customers, ...state.staff].forEach(person => addPerson(
+      dynamicGroup, person, selectedCustomer === person.id, engine.animated, floorPlan,
+    ));
   }, [selectedCustomer, selectedZone, showHeatmap, showSensors, showShelves, showTrails, state]);
 
   useEffect(() => {
@@ -371,5 +343,5 @@ export default function ThreeStoreScene({
     camera.updateProjectionMatrix();
   }, [zoom]);
 
-  return <div ref={mountRef} className="h-full min-h-[560px] w-full cursor-grab active:cursor-grabbing" />;
+  return <div ref={mountRef} className="h-full min-h-0 w-full cursor-grab active:cursor-grabbing" />;
 }

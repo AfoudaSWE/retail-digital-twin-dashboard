@@ -3,12 +3,16 @@ import { useAppStore } from '../../store/appStore';
 import {
   LayoutDashboard, Map, Footprints, Users, ShoppingCart,
   Package, BarChart3, Building2, Bell, Settings,
-  ChevronLeft, ChevronRight, Shield, X
+  ChevronLeft, ChevronRight, Shield, X, BrainCircuit, Workflow, Wrench, PlugZap
 } from 'lucide-react';
 import logoUrl from '../../../2B_idOyAcQyQk_0.png';
 
 const NAV_ITEMS = [
   { path: '/', label: 'Command Center', icon: LayoutDashboard },
+  { path: '/ai-intelligence', label: 'AI Intelligence', icon: BrainCircuit },
+  { path: '/agent-workflows', label: 'Agent Workflows', icon: Workflow },
+  { path: '/agent-tools', label: 'Agent Tools', icon: Wrench },
+  { path: '/agent-connections', label: 'Agent Connections', icon: PlugZap },
   { path: '/digital-twin', label: 'Live Digital Twin', icon: Map },
   { path: '/footfall', label: 'Footfall Analytics', icon: Footprints },
   { path: '/queues', label: 'Queue Analytics', icon: Users },

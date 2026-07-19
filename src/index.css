@@ -174,6 +174,60 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+.workflow-node {
+  position: relative;
+  width: 220px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 6px 18px rgba(0,0,0,.08);
+}
+.workflow-node-selected { border-color: var(--node-color); box-shadow: 0 0 0 2px color-mix(in srgb, var(--node-color) 22%, transparent), 0 8px 24px rgba(0,0,0,.12); }
+.workflow-node-accent { position:absolute; inset:0 auto 0 0; width:3px; background:var(--node-color); }
+.workflow-node .react-flow__handle {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--card);
+  background: #f97316;
+  box-shadow: 0 0 0 1px rgba(249,115,22,.45);
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='%23f97316' stroke='%23ffffff'/%3E%3Cpath d='M5 8h6M8 5v6' stroke='%23ffffff' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") 8 8, crosshair !important;
+}
+.workflow-node .react-flow__handle::after {
+  content: '+';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+.workflow-node .react-flow__handle:hover {
+  transform: scale(1.15);
+  background: #ea580c;
+}
+.workflow-input { width:100%; min-height:2.25rem; border:1px solid var(--border); border-radius:.5rem; background:var(--background); color:var(--foreground); padding:.5rem .625rem; font-size:.75rem; outline:none; }
+.workflow-input:focus { border-color:var(--primary); box-shadow:0 0 0 2px var(--ring); }
+.react-flow { background:var(--background); color:var(--foreground); }
+.react-flow__controls { overflow:hidden; border:1px solid var(--border) !important; border-radius:.5rem !important; box-shadow:none !important; }
+.react-flow__controls-button { border-color:var(--border) !important; background:var(--card) !important; fill:var(--foreground) !important; }
+.react-flow__minimap { border:1px solid var(--border); border-radius:.5rem; background:var(--card) !important; }
+.react-flow__edge-path { stroke:var(--muted-foreground); stroke-width:1.6; }
+.react-flow__edge.selected .react-flow__edge-path { stroke:var(--primary); }
+.workflow-draggable,
+.workflow-canvas .react-flow__pane,
+.workflow-canvas .react-flow__node {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M2.7 1.8v11l2.75-2.7 1.7 3.68 2.1-.98-1.65-3.55h3.83L2.7 1.8Z' fill='%23f97316' stroke='%23ffffff' stroke-width='.8' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, grab !important;
+}
+.workflow-draggable:active,
+.workflow-canvas .react-flow__node.dragging {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23f97316' stroke='%23ffffff'/%3E%3Cpath d='M5 8h6M8 5v6' stroke='%23ffffff' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") 8 8, grabbing !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

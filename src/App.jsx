@@ -10,6 +10,13 @@ import ProductPerformance from './features/products/ProductPerformance.jsx';
 import StoresPage from './features/stores/StoresPage.jsx';
 import AlertsPage from './features/alerts/AlertsPage.jsx';
 import SettingsPage from './features/settings/SettingsPage.jsx';
+import AIIntelligence from './features/ai/AIIntelligence.jsx';
+import WorkflowList from './features/agent-workflows/pages/WorkflowList.jsx';
+import WorkflowEditor from './features/agent-workflows/pages/WorkflowEditor.jsx';
+import ExecutionsPage from './features/agent-workflows/pages/ExecutionsPage.jsx';
+import ConnectionsPage from './features/agent-workflows/pages/ConnectionsPage.jsx';
+import ToolsPage from './features/agent-workflows/pages/ToolsPage.jsx';
+import WorkflowSettings from './features/agent-workflows/pages/WorkflowSettings.jsx';
 
 export default function App() {
   return (
@@ -18,6 +25,14 @@ export default function App() {
         <Route element={<AppShell />}>
           <Route path="/" element={<CommandCenter />} />
           <Route path="/digital-twin" element={<DigitalTwin />} />
+          <Route path="/ai-intelligence" element={<AIIntelligence />} />
+          <Route path="/agent-workflows" element={<WorkflowList />} />
+          <Route path="/agent-workflows/new" element={<WorkflowEditor />} />
+          <Route path="/agent-workflows/:workflowId" element={<WorkflowEditor />} />
+          <Route path="/agent-workflows/:workflowId/executions" element={<ExecutionsPage />} />
+          <Route path="/agent-workflows/:workflowId/settings" element={<WorkflowSettings />} />
+          <Route path="/agent-tools" element={<ToolsPage />} />
+          <Route path="/agent-connections" element={<ConnectionsPage />} />
           <Route path="/footfall" element={<FootfallAnalytics />} />
           <Route path="/queues" element={<QueueAnalytics />} />
           <Route path="/sales" element={<SalesIntelligence />} />

@@ -3,8 +3,10 @@ import {
   Search, Bell, Moon, Sun, Activity, Signal, Menu, Play, Pause, RotateCcw
 } from 'lucide-react';
 import StoreSelector from '../common/StoreSelector.jsx';
+import { useState } from 'react';
 
 export default function Topbar() {
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const sidebarCollapsed = useAppStore(s => s.sidebarCollapsed);
   const liveMode = useAppStore(s => s.liveMode);
   const setLiveMode = useAppStore(s => s.setLiveMode);
@@ -15,6 +17,8 @@ export default function Topbar() {
   const toggleSimulation = useAppStore(s => s.toggleSimulation);
   const resetDemo = useAppStore(s => s.resetDemo);
   const setSidebarOpen = useAppStore(s => s.setSidebarOpen);
+  const notifications = useAppStore(s => s.notifications);
+  const clearNotifications = useAppStore(s => s.clearNotifications);
 
   return (
     <header
@@ -86,13 +90,60 @@ export default function Topbar() {
         )}
 
         {/* Notifications */}
-        <button
-          className="relative p-2 rounded-lg text-[var(--muted-foreground)] hover:text-orange-500 hover:bg-[var(--muted)] transition-colors"
-          aria-label="Notifications"
-        >
-          <Bell size={16} />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500" />
-        </button>
+        <div className="relative">
+          <button
+            onClick={() => setNotificationsOpen(open => !open)}
+            className={`relative p-2 rounded-lg transition-colors ${notificationsOpen ? 'bg-orange-500/10 text-orange-500' : 'text-[var(--muted-foreground)] hover:text-orange-500 hover:bg-[var(--muted)]'}`}
+            aria-label={`Notifications${notifications.length ? ` (${notifications.length})` : ''}`}
+            aria-expanded={notificationsOpen}
+          >
+            <Bell size={16} />
+            {notifications.length > 0 && (
+              <span className="absolute -right-1 -top-1 grid min-w-4 h-4 place-items-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
+                {Math.min(notifications.length, 99)}
+              </span>
+            )}
+          </button>
+          {notificationsOpen && (
+            <div className="absolute right-0 top-11 z-50 w-[min(360px,calc(100vw-1rem))] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--popover)] text-[var(--foreground)] shadow-2xl">
+              <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
+                <div>
+                  <p className="text-xs font-semibold">Dashboard Notifications</p>
+                  <p className="text-[10px] text-[var(--muted-foreground)]">Workflow and store-operation results</p>
+                </div>
+                {notifications.length > 0 && (
+                  <button onClick={clearNotifications} className="text-[10px] font-medium text-orange-500 hover:text-orange-400">Clear all</button>
+                )}
+              </div>
+              <div className="max-h-[420px] overflow-y-auto">
+                {notifications.length === 0 ? (
+                  <div className="px-6 py-10 text-center">
+                    <Bell size={22} className="mx-auto text-[var(--muted-foreground)]" />
+                    <p className="mt-3 text-xs font-medium">No notifications yet</p>
+                    <p className="mt-1 text-[10px] text-[var(--muted-foreground)]">Run a workflow containing Dashboard Notification.</p>
+                  </div>
+                ) : notifications.map(notification => (
+                  <article key={notification.id} className="border-b border-[var(--border)] p-3 last:border-0 hover:bg-[var(--muted)]">
+                    <div className="flex items-start gap-2.5">
+                      <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-orange-500/10 text-orange-500"><Bell size={13} /></span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-[11px] font-semibold leading-snug">{notification.title || 'Workflow notification'}</p>
+                          {notification.demoData && <span className="shrink-0 rounded bg-amber-500/10 px-1.5 py-0.5 text-[8px] uppercase text-amber-500">Demo</span>}
+                        </div>
+                        <p className="mt-1 text-[10px] leading-relaxed text-[var(--muted-foreground)]">{notification.message}</p>
+                        <div className="mt-2 flex items-center justify-between text-[9px] text-[var(--muted-foreground)]">
+                          <span>{notification.storeId ? `Store ${notification.storeId}` : 'RetailTwin'}</span>
+                          <time>{notification.createdAt ? new Date(notification.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Now'}</time>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* Theme */}
         <button
