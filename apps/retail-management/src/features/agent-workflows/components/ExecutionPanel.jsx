@@ -9,7 +9,7 @@ export default function ExecutionPanel({
   return (
     <div
       data-tour="execution-panel"
-      className={`shrink-0 border-t border-[var(--border)] bg-[var(--card)] transition-[height] ${collapsed ? "h-10" : "h-56"}`}
+      className={`shrink-0 overflow-hidden border-t border-[var(--border)] bg-[var(--card)] transition-[height] ${collapsed ? "h-10" : "h-72 md:h-64"}`}
     >
       <button
         onClick={onToggle}
@@ -24,6 +24,7 @@ export default function ExecutionPanel({
               {execution.status}
             </span>
           )}
+          {execution?.logs?.length > 0 && <span className="ml-2 text-[9px] font-normal text-[var(--muted-foreground)]">{execution.logs.length} events</span>}
         </span>
         <span className="flex items-center gap-3">
           {execution &&
@@ -43,8 +44,8 @@ export default function ExecutionPanel({
         </span>
       </button>
       {!collapsed && (
-        <div className="grid h-[184px] grid-cols-1 overflow-hidden md:grid-cols-[1fr_320px]">
-          <div className="overflow-y-auto p-3">
+        <div className="grid h-[calc(100%-2.5rem)] min-h-0 grid-cols-1 grid-rows-2 overflow-hidden md:grid-cols-[minmax(0,1fr)_320px] md:grid-rows-1">
+          <div aria-label="Workflow execution events" tabIndex={0} className="h-full min-h-0 overflow-y-scroll overscroll-contain p-3 pr-2 [scrollbar-gutter:stable] focus:outline-none focus:ring-1 focus:ring-inset focus:ring-orange-500/40">
             {!execution ? (
               <p className="p-5 text-center text-xs text-[var(--muted-foreground)]">
                 Execute the workflow to watch node-level events here.
@@ -66,15 +67,15 @@ export default function ExecutionPanel({
                   >
                     {log.status}
                   </span>
-                  <span>{log.message}</span>
-                  <span className="ml-auto text-[var(--muted-foreground)]">
+                  <span className="min-w-0 flex-1 break-words">{log.message}</span>
+                  <span className="ml-auto shrink-0 text-[var(--muted-foreground)]">
                     {log.durationMs ? `${log.durationMs} ms` : ""}
                   </span>
                 </div>
               ))
             )}
           </div>
-          <div className="border-l border-[var(--border)] p-3">
+          <div className="h-full min-h-0 overflow-y-auto overscroll-contain border-t border-[var(--border)] p-3 [scrollbar-gutter:stable] md:border-l md:border-t-0">
             {execution?.approval?.status === "Pending" ? (
               <>
                 <p className="text-xs font-semibold">Approval required</p>

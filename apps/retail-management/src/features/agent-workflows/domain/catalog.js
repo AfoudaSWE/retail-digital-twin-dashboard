@@ -28,6 +28,14 @@ const item = (type, label, category, icon, description, defaults = {}) => ({
   defaults: { timeoutMs: 30000, retry: { maxAttempts: 1, backoffMs: 1000 }, errorBehavior: 'stop', ...defaults },
 });
 
+const agentDefaults = (role, systemInstruction) => ({
+  role,
+  systemInstruction,
+  model: 'qwen3.5:9b',
+  maxSteps: 6,
+  temperature: 0.2,
+});
+
 export const NODE_CATALOG = [
   item('manualTrigger','Manual Trigger','trigger',Play,'Start a workflow on demand.'),
   item('scheduleTrigger','Schedule Trigger','trigger',Clock,'Run on a schedule.',{ cron:'0 18 * * *' }),
@@ -40,17 +48,17 @@ export const NODE_CATALOG = [
   item('alertTrigger','Alert Trigger','trigger',Bell,'Start when an alert is created.'),
   item('deviceEventTrigger','Device Event Trigger','trigger',Monitor,'Start from device health events.'),
   item('ollamaChatModel','Ollama Chat Model','model',BrainCircuit,'Local Ollama model provider.',{ model:'qwen3.5:9b', temperature:.2, contextLength:8192 }),
-  item('aiAgent','AI Agent','agent',Bot,'Tool-using constrained AI agent.',{ role:'Retail operations analyst', maxSteps:6, toolCallLimit:4, allowedTools:[] }),
-  item('retailAnalystAgent','Retail Analyst Agent','agent',Bot,'Analyze retail performance.'),
-  item('inventoryAgent','Inventory Agent','agent',Bot,'Recommend safe inventory actions.'),
-  item('storeOperationsAgent','Store Operations Agent','agent',Bot,'Optimize store operations.'),
-  item('queueOptimizationAgent','Queue Optimization Agent','agent',Bot,'Reduce queue wait and abandonment.'),
-  item('salesAnalystAgent','Sales Analyst Agent','agent',Bot,'Analyze sales and conversion.'),
-  item('promptTemplate','Prompt Template','agent',MessageSquareText,'Build a prompt from safe expressions.'),
-  item('structuredOutput','Structured Output Parser','agent',Braces,'Validate structured model output.'),
-  item('memory','Memory','agent',Database,'Scoped execution memory.'),
-  item('summarizer','Summarizer','agent',FileText,'Summarize workflow context.'),
-  item('classifier','Classifier','agent',Tags,'Classify data into labels.'),
+  item('aiAgent','AI Agent','agent',Bot,'Tool-using constrained AI agent.',{ ...agentDefaults('Retail operations analyst','Analyze the supplied store context and produce safe, evidence-based actions.'), toolCallLimit:4, allowedTools:[] }),
+  item('retailAnalystAgent','Retail Analyst Agent','agent',Bot,'Analyze retail performance.',agentDefaults('Retail performance analyst','Explain KPI movement, identify root causes, and prioritize measurable retail actions.')),
+  item('inventoryAgent','Inventory Agent','agent',Bot,'Recommend safe inventory actions.',agentDefaults('Inventory optimization analyst','Assess availability, stock cover, and demand before recommending replenishment or transfer actions.')),
+  item('storeOperationsAgent','Store Operations Agent','agent',Bot,'Optimize store operations.',agentDefaults('Store operations manager','Balance service, staffing, device health, and customer experience using the supplied store signals.')),
+  item('queueOptimizationAgent','Queue Optimization Agent','agent',Bot,'Reduce queue wait and abandonment.',agentDefaults('Checkout optimization specialist','Analyze queue demand, wait time, counter capacity, and throughput before recommending an intervention.')),
+  item('salesAnalystAgent','Sales Analyst Agent','agent',Bot,'Analyze sales and conversion.',agentDefaults('Retail sales analyst','Analyze revenue, conversion, basket, returns, and product performance using only the supplied evidence.')),
+  item('summarizer','Summarizer','agent',FileText,'Summarize workflow context.',agentDefaults('Retail operations summarizer','Condense the supplied workflow evidence without losing material risks, metrics, decisions, or actions.')),
+  item('classifier','Classifier','agent',Tags,'Classify data into labels.',agentDefaults('Retail operations classifier','Classify the supplied store data into the configured labels and explain the evidence for the selected class.')),
+  item('promptTemplate','Prompt Template','data',MessageSquareText,'Build a prompt from safe expressions.'),
+  item('structuredOutput','Structured Output Parser','data',Braces,'Validate structured model output.'),
+  item('memory','Memory','data',Database,'Scoped execution memory.'),
   item('mcpServer','MCP Server','mcp',Server,'Configured MCP capability provider.'),
   item('mcpTool','MCP Tool','mcp',Wrench,'Execute an allow-listed MCP tool.'),
   item('mcpResource','MCP Resource','mcp',BookOpen,'Read an allowed MCP resource.'),

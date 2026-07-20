@@ -35,7 +35,7 @@ export class MockWorkflowRuntime {
           nodeRun.output=await executeTool(toolId,{storeId:execution.storeId,sourceNode:nodeId,recommendation:latestRecommendation||'No agent recommendation was supplied.'},{role:'Branch Manager',storeId:execution.storeId});
         }
         else if(isOllamaAgentNode(node.data.nodeType)) {
-          execution.logs.push(event('RUNNING',nodeId,'Sending scoped workflow context to Ollama qwen3.5:9b.'));
+          execution.logs.push(event('RUNNING',nodeId,`Sending scoped workflow context to Ollama ${node.data.config?.model || 'qwen3.5:9b'}.`));
           this.emit(execution);
           nodeRun.output=await this.modelProvider.run({
             node,

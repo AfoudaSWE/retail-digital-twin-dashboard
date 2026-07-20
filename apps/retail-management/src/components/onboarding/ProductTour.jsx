@@ -4,7 +4,7 @@ import 'intro.js/introjs.css';
 
 // Increment this whenever the tour copy or steps materially change so returning
 // users receive the improved page guidance once.
-const TOUR_VERSION = 'v7';
+const TOUR_VERSION = 'v8';
 
 const PAGE_DETAILS = {
   dashboard: {

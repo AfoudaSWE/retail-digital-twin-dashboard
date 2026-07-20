@@ -114,13 +114,14 @@ export default function NodeLibrary({ onTemplate }) {
             })}
           </section>
         )) : WORKFLOW_TEMPLATES
-          .filter(template => `${template.name} ${template.description}`.toLowerCase().includes(search.toLowerCase()))
+          .filter(template => `${template.name} ${template.description} ${template.category} ${template.outcome}`.toLowerCase().includes(search.toLowerCase()))
           .map(template => (
             <button key={template.id} onClick={() => onTemplate(template)} className="mb-2 w-full rounded-lg border border-[var(--border)] p-3 text-left hover:border-orange-500/40 hover:bg-orange-500/5">
-              <LayoutTemplate size={15} className="mb-2 text-orange-500" />
+              <div className="mb-2 flex items-center justify-between"><LayoutTemplate size={15} className="text-orange-500" /><span className="rounded bg-[var(--muted)] px-1.5 py-0.5 text-[8px] text-[var(--muted-foreground)]">{template.category}</span></div>
               <p className="text-xs font-semibold">{template.name}</p>
               <p className="mt-1 text-[10px] leading-relaxed text-[var(--muted-foreground)]">{template.description}</p>
-              <p className="mt-2 text-[9px] text-orange-500">{template.nodes.length} nodes</p>
+              <p className="mt-2 text-[9px] leading-4 text-[var(--foreground)]"><span className="text-[var(--muted-foreground)]">Outcome:</span> {template.outcome}</p>
+              <p className="mt-2 text-[9px] text-orange-500">{template.nodes.length} nodes · {template.complexity}{template.requiresApproval ? ' · Approval' : ''}</p>
             </button>
           ))}
       </div>

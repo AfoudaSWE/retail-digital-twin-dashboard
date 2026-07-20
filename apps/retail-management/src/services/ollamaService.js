@@ -46,12 +46,13 @@ async function ollamaFetch(path, options = {}, timeoutMs = 600000) {
   }
 }
 
-export async function checkOllama() {
+export async function checkOllama(modelOverride) {
   const config = getOllamaConfig();
+  const model = modelOverride || config.model;
   const data = await ollamaFetch('/api/tags', {}, 8000);
   const models = (data.models || []).map(item => item.name);
-  const available = models.some(name => name === config.model || name.startsWith(`${config.model}:`));
-  return { online: true, available, models, config };
+  const available = models.some(name => name === model || name.startsWith(`${model}:`));
+  return { online: true, available, models, config: { ...config, model } };
 }
 
 export async function warmOllama() {
@@ -78,7 +79,8 @@ export async function warmOllama() {
 }
 
 export async function chatWithOllama(messages, operationalContext, options = {}) {
-  const { model } = getOllamaConfig();
+  const config = getOllamaConfig();
+  const model = options.model || config.model;
   const system = `You are RetailTwin AI, a concise retail operations copilot. Analyze only the provided aggregated store data. Never claim to identify people or use facial recognition. Give specific, numerical, practical recommendations. Currency is EGP. If evidence is insufficient, say so.\n\nCURRENT STORE CONTEXT:\n${JSON.stringify(operationalContext)}`;
   const request = {
     model,

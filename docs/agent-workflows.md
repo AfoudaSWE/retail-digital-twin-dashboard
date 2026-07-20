@@ -1,5 +1,7 @@
 # Agent Workflows
 
+For step-by-step instructions for business users, see the [Agent Workflows user guide](../apps/retail-management/src/features/agent-workflows/README.md).
+
 Agent Workflows is the visual automation feature for RetailTwin. It combines retail events, governed tools, local Ollama agents, conditions, human approvals, store actions, and notifications. This repository is a Vite browser application with no backend or database, so the MVP uses local-storage persistence and a mock runtime over the existing RetailTwin mock services. Production secrets and execution must live in a server-side gateway.
 
 ## Architecture and folders
@@ -65,7 +67,7 @@ Production enforcement must also happen on every server endpoint. Add organizati
 
 ## Templates
 
-Queue Congestion Response, Low Stock Replenishment, Branch Stock Transfer, Daily Store Manager Brief, Conversion Drop Investigation, Device Failure Response, and Customer Rush Simulation are included.
+The application includes 15 categorized starter workflows for checkout, inventory, management, sales, operations, devices, risk, customer experience, and product use cases. Each template includes its expected outcome, intended users, trigger, complexity, setup guidance, and approval status.
 
 ## Replacing mock services
 

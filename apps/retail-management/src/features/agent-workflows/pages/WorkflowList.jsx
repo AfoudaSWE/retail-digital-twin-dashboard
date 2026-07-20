@@ -27,6 +27,9 @@ export default function WorkflowList() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [view, setView] = useState("grid");
+  const [templateCategory, setTemplateCategory] = useState("All");
+  const templateCategories = useMemo(() => ["All", ...new Set(WORKFLOW_TEMPLATES.map((template) => template.category))], []);
+  const visibleTemplates = useMemo(() => WORKFLOW_TEMPLATES.filter((template) => templateCategory === "All" || template.category === templateCategory), [templateCategory]);
   const visible = useMemo(
     () =>
       workflows.filter(
@@ -219,19 +222,28 @@ export default function WorkflowList() {
         </div>
       )}
       <section data-tour="workflow-templates">
-        <h2 className="mb-3 text-sm font-semibold">Retail templates</h2>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {WORKFLOW_TEMPLATES.map((t) => (
+        <h2 className="text-sm font-semibold">Retail workflow templates</h2>
+        <p className="mb-3 mt-1 text-[10px] text-[var(--muted-foreground)]">Choose a business outcome, then customize its trigger, thresholds, roles, approvals, and destinations.</p>
+        <div className="mb-3 flex max-w-full gap-1 overflow-x-auto pb-1">
+          {templateCategories.map((category) => <button key={category} onClick={() => setTemplateCategory(category)} className={`whitespace-nowrap rounded-md px-2.5 py-1.5 text-[10px] ${templateCategory === category ? "bg-orange-500 text-white" : "bg-[var(--muted)] text-[var(--muted-foreground)]"}`}>{category}</button>)}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {visibleTemplates.map((t) => (
             <button
               key={t.id}
               onClick={() => createFrom(t)}
-              className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 text-left hover:border-orange-500/40"
+              className="group flex h-full flex-col rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 text-left hover:border-orange-500/40 hover:shadow-md"
             >
-              <Activity size={14} className="text-orange-500" />
-              <p className="mt-2 text-xs font-semibold">{t.name}</p>
+              <div className="flex items-center justify-between gap-2"><span className="flex items-center gap-2 text-[10px] font-semibold text-orange-500"><Activity size={14} />{t.category}</span><span className="rounded-full bg-[var(--muted)] px-2 py-1 text-[9px] text-[var(--muted-foreground)]">{t.complexity}</span></div>
+              <p className="mt-3 text-xs font-semibold">{t.name}</p>
+              <p className="mt-1.5 text-[10px] leading-4 text-[var(--muted-foreground)]">{t.description}</p>
+              <div className="mt-3 rounded-lg bg-[var(--muted)] p-2.5"><p className="text-[9px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Expected outcome</p><p className="mt-1 text-[10px] leading-4">{t.outcome}</p></div>
+              <div className="mt-3 grid grid-cols-2 gap-2 text-[9px]"><div><p className="text-[var(--muted-foreground)]">Starts with</p><p className="mt-0.5 font-medium">{t.triggerLabel}</p></div><div><p className="text-[var(--muted-foreground)]">Best for</p><p className="mt-0.5 font-medium">{t.recommendedFor}</p></div></div>
+              <div className="mt-3 border-t border-[var(--border)] pt-3 text-[9px] leading-4 text-[var(--muted-foreground)]"><span className="font-semibold text-[var(--foreground)]">Before activation:</span> {t.setup}</div>
               <p className="mt-1 text-[10px] text-[var(--muted-foreground)]">
                 {t.nodes.length} nodes · Demo ready
               </p>
+              <div className="mt-auto flex items-center justify-between pt-3 text-[9px]"><span className="text-[var(--muted-foreground)]">{t.requiresApproval ? "Approval included" : "No approval step"}</span><span className="font-semibold text-orange-500 group-hover:text-orange-400">Use template →</span></div>
             </button>
           ))}
         </div>

@@ -41,6 +41,11 @@ integration, and Agent Workflows remain within the Retail application. Nx provid
 registration, caching, affected commands, linting, testing, and builds without changing Retail
 business behavior.
 
+## Feature guides
+
+- [Agent Workflows user guide](apps/retail-management/src/features/agent-workflows/README.md)
+- [Agent Workflows architecture and production notes](docs/agent-workflows.md)
+
 ## Protected Retail boundary
 
 Retail routes, navigation, formulas, service/event contracts, data, theme, Digital Twin, workflows,
