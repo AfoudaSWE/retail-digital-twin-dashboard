@@ -76,7 +76,7 @@ export default function InventoryPage() {
     <div>
       <PageHeader title="Inventory" subtitle="Stock management and replenishment" />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+      <div data-tour="inventory-kpis" className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
         <MetricCard title="Stock Value" value={formatEGP(kpis.totalStockValue)} icon={Package} color="emerald" />
         <MetricCard title="Total Products" value={kpis.totalProducts} icon={Archive} color="blue" />
         <MetricCard title="Low Stock" value={kpis.lowStock} icon={AlertTriangle} color="amber" />
@@ -87,7 +87,7 @@ export default function InventoryPage() {
         <MetricCard title="Pending Transfers" value={kpis.pendingTransfers} icon={ArrowLeftRight} color="violet" />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+      <div data-tour="inventory-health" className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
         <ChartCard title="Inventory Health" subtitle="Stock status distribution">
           <div className="h-56 flex items-center justify-center">
             <ResponsiveContainer width="100%" height="100%">
@@ -125,7 +125,7 @@ export default function InventoryPage() {
       </div>
 
       {/* Inventory Table */}
-      <ChartCard title="Product Inventory" subtitle={`${filteredInventory.length} products`} actions={
+      <ChartCard tour="inventory-products" title="Product Inventory" subtitle={`${filteredInventory.length} products`} actions={
         <button className="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] text-gray-400 hover:text-white bg-white/[0.04]">
           <Download size={11} /> CSV
         </button>

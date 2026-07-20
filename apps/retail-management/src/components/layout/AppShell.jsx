@@ -3,6 +3,7 @@ import { useAppStore } from '../../store/appStore';
 import Sidebar from './Sidebar.jsx';
 import Topbar from './Topbar.jsx';
 import { useEffect } from 'react';
+import ProductTour from '../onboarding/ProductTour.jsx';
 
 export default function AppShell() {
   const sidebarCollapsed = useAppStore(s => s.sidebarCollapsed);
@@ -16,6 +17,7 @@ export default function AppShell() {
 
   return (
     <div className="min-h-screen app-surface">
+      <ProductTour />
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div

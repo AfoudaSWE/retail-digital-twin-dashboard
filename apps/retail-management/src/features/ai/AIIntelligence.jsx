@@ -137,7 +137,7 @@ export default function AIIntelligence() {
         }
       />
 
-      <div className="mb-4 flex flex-col gap-3 rounded-xl border border-orange-500/20 bg-gradient-to-r from-orange-500/10 via-[var(--card)] to-[var(--card)] p-4 sm:flex-row sm:items-center">
+      <div data-tour="ai-runtime" className="mb-4 flex flex-col gap-3 rounded-xl border border-orange-500/20 bg-gradient-to-r from-orange-500/10 via-[var(--card)] to-[var(--card)] p-4 sm:flex-row sm:items-center">
         <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-orange-500 text-white shadow-lg shadow-orange-500/20">
           <BrainCircuit size={22} />
         </div>
@@ -172,7 +172,7 @@ export default function AIIntelligence() {
       ) : (
         <>
           <div className="mb-4 grid grid-cols-1 gap-4 xl:grid-cols-[1.15fr_.85fr]">
-            <div className="glass rounded-xl overflow-hidden">
+            <div data-tour="ai-forecast" className="glass rounded-xl overflow-hidden">
               <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5">
                 <div>
                   <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--foreground)]"><BarChart3 size={15} className="text-orange-500" /> Predictive footfall</h3>
@@ -201,7 +201,7 @@ export default function AIIntelligence() {
               </div>
             </div>
 
-            <div className="glass flex min-h-[350px] flex-col rounded-xl overflow-hidden">
+            <div data-tour="ai-brief" className="glass flex min-h-[350px] flex-col rounded-xl overflow-hidden">
               <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5">
                 <div>
                   <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--foreground)]"><WandSparkles size={15} className="text-orange-500" /> AI operations brief</h3>
@@ -238,13 +238,13 @@ export default function AIIntelligence() {
             </div>
           </div>
 
-          <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div data-tour="ai-capabilities" className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
             {visibleFeatures?.map(feature => (
               <FeatureCard key={feature.id} feature={feature} onExplain={() => runCopilot(`Explain this ${feature.title} insight and give me an implementation plan: ${feature.summary} Recommended action: ${feature.action}`)} />
             ))}
           </div>
 
-          <div className="glass overflow-hidden rounded-xl">
+          <div data-tour="ai-copilot" className="glass overflow-hidden rounded-xl">
             <div className="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3.5">
               <div className="grid h-8 w-8 place-items-center rounded-lg bg-orange-500 text-white"><MessageSquare size={15} /></div>
               <div>

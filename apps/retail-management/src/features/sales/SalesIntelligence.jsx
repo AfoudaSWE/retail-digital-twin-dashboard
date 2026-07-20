@@ -51,7 +51,7 @@ export default function SalesIntelligence() {
     <div>
       <PageHeader title="Sales Intelligence" subtitle="Revenue, transactions, and conversion analytics" />
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
+      <div data-tour="sales-kpis" className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
         <MetricCard title="Gross Sales" value={formatEGP(kpis.grossSales)} icon={DollarSign} color="emerald" />
         <MetricCard title="Net Sales" value={formatEGP(kpis.netSales)} icon={DollarSign} color="cyan" tooltip="After returns and refunds" />
         <MetricCard title="Transactions" value={kpis.transactions} icon={ShoppingCart} color="blue" />
@@ -64,7 +64,7 @@ export default function SalesIntelligence() {
         <MetricCard title="Total Items Sold" value={kpis.itemsSold} icon={BarChart3} color="blue" />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+      <div data-tour="sales-trends" className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
         <ChartCard title="Sales by Hour" subtitle="Hourly revenue today">
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -100,7 +100,7 @@ export default function SalesIntelligence() {
         </ChartCard>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+      <div data-tour="sales-mix" className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
         {/* Payment Methods */}
         <ChartCard title="Payment Methods" subtitle="Distribution of payment types">
           <div className="h-56">
@@ -141,7 +141,7 @@ export default function SalesIntelligence() {
       </div>
 
       {/* Conversion Funnel */}
-      <ChartCard title="Sales Conversion Funnel" subtitle="From visitor to purchase" className="mb-4">
+      <ChartCard tour="sales-funnel" title="Sales Conversion Funnel" subtitle="From visitor to purchase" className="mb-4">
         <div className="flex items-end gap-2 h-40">
           {data.conversionFunnel.map((step, i) => {
             const maxVal = data.conversionFunnel[0].value;
@@ -162,7 +162,7 @@ export default function SalesIntelligence() {
       </ChartCard>
 
       {/* Cashier Leaderboard */}
-      <ChartCard title="Cashier Leaderboard" subtitle="Performance ranking" className="mb-4">
+      <ChartCard tour="sales-cashiers" title="Cashier Leaderboard" subtitle="Performance ranking" className="mb-4">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
@@ -194,7 +194,7 @@ export default function SalesIntelligence() {
       </ChartCard>
 
       {/* Recent Transactions */}
-      <ChartCard title="Recent Transactions" subtitle={`Showing ${paginatedTx.length} of ${data.recentTransactions.length}`}>
+      <ChartCard tour="sales-transactions" title="Recent Transactions" subtitle={`Showing ${paginatedTx.length} of ${data.recentTransactions.length}`}>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>

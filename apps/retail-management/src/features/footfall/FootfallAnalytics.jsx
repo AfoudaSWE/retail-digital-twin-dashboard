@@ -42,7 +42,7 @@ export default function FootfallAnalytics() {
       <PageHeader title="Footfall Analytics" subtitle="Customer traffic patterns and occupancy insights" />
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+      <div data-tour="footfall-kpis" className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
         <MetricCard title="Visitors Today" value={kpis.visitorsToday} change={kpis.footfallChange} icon={Users} color="cyan" tooltip="Total unique visitors" />
         <MetricCard title="Entries" value={kpis.entries} icon={LogIn} color="emerald" tooltip="Total entries tracked" />
         <MetricCard title="Exits" value={kpis.exits} icon={LogOut} color="blue" tooltip="Total exits tracked" />
@@ -54,7 +54,7 @@ export default function FootfallAnalytics() {
       </div>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+      <div data-tour="footfall-trends" className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
         <ChartCard title="Entries & Exits by Hour" subtitle="Hourly traffic flow today">
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -91,7 +91,7 @@ export default function FootfallAnalytics() {
         </ChartCard>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div data-tour="footfall-patterns" className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <ChartCard title="Traffic by Weekday" subtitle="Average visitors per day">
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">

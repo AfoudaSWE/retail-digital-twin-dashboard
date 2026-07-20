@@ -1,6 +1,6 @@
 import { useAppStore } from '../../store/appStore';
 import {
-  Search, Bell, Moon, Sun, Activity, Signal, Menu, Play, Pause, RotateCcw
+  Search, Bell, Moon, Sun, Activity, Signal, Menu, Play, Pause, RotateCcw, CircleHelp
 } from 'lucide-react';
 import StoreSelector from '../common/StoreSelector.jsx';
 import { useState } from 'react';
@@ -37,10 +37,10 @@ export default function Topbar() {
           <Menu size={20} />
         </button>
 
-        <StoreSelector />
+        <div data-tour="store-selector"><StoreSelector /></div>
 
         {/* Live mode toggle */}
-        <div className="hidden sm:flex items-center gap-0.5 bg-[var(--muted)] rounded-lg p-0.5 border border-[var(--border)]">
+        <div data-tour="live-mode" className="hidden sm:flex items-center gap-0.5 bg-[var(--muted)] rounded-lg p-0.5 border border-[var(--border)]">
           <button
             onClick={() => setLiveMode(true)}
             className={`px-2.5 py-1.5 rounded-md text-[11px] font-medium transition-all ${
@@ -67,7 +67,7 @@ export default function Topbar() {
       <div className="flex items-center gap-1.5 sm:gap-2">
         {/* Demo indicator */}
         {demoMode && (
-          <div className="hidden md:flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20">
+          <div data-tour="demo-mode" className="hidden md:flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20">
             <Activity size={12} className="text-amber-400" />
             <span className="text-[11px] font-medium text-amber-400">Demo Mode</span>
             <button
@@ -90,7 +90,7 @@ export default function Topbar() {
         )}
 
         {/* Notifications */}
-        <div className="relative">
+        <div data-tour="notifications" className="relative">
           <button
             onClick={() => setNotificationsOpen(open => !open)}
             className={`relative p-2 rounded-lg transition-colors ${notificationsOpen ? 'bg-orange-500/10 text-orange-500' : 'text-[var(--muted-foreground)] hover:text-orange-500 hover:bg-[var(--muted)]'}`}
@@ -144,6 +144,16 @@ export default function Topbar() {
             </div>
           )}
         </div>
+
+        <button
+          data-tour="help"
+          onClick={() => window.dispatchEvent(new Event('retailtwin:start-tour'))}
+          className="p-2 rounded-lg text-[var(--muted-foreground)] hover:text-orange-500 hover:bg-[var(--muted)] transition-colors"
+          aria-label="Show page tour"
+          title="Show page tour"
+        >
+          <CircleHelp size={16} />
+        </button>
 
         {/* Theme */}
         <button

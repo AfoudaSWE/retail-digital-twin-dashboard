@@ -32,6 +32,7 @@ export default function Sidebar({ mobile = false, onNavigate }) {
 
   return (
     <aside
+      data-tour="primary-navigation"
       className={`${mobile ? 'w-[280px]' : 'fixed left-0 top-0'} z-40 h-dvh flex flex-col transition-all duration-300 ease-in-out
         ${isCollapsed ? 'w-[68px]' : 'w-[240px]'}
         sidebar-surface border-r shadow-[4px_0_24px_rgba(0,0,0,0.04)]`}

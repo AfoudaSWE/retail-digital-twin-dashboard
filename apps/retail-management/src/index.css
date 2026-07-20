@@ -235,3 +235,51 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Intro.js product tours, aligned with the RetailTwin orange design system. */
+.introjs-tooltip.retailtwin-tour {
+  min-width: min(340px, calc(100vw - 2rem));
+  max-width: 390px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--popover);
+  color: var(--foreground);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .28);
+}
+.retailtwin-tour .introjs-tooltip-title { color: var(--foreground); font-size: 14px; }
+.retailtwin-tour .introjs-tooltiptext { color: var(--muted-foreground); font-size: 12px; line-height: 1.6; }
+.retailtwin-tour .introjs-skipbutton { color: var(--muted-foreground); }
+.retailtwin-tour .introjs-skipbutton:hover { color: #f97316; }
+.retailtwin-tour .introjs-button {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--foreground);
+  text-shadow: none;
+  font-size: 11px;
+}
+.retailtwin-tour .introjs-nextbutton,
+.retailtwin-tour .introjs-donebutton {
+  border-color: #f97316;
+  background: #f97316;
+  color: white;
+}
+.retailtwin-tour .introjs-nextbutton:hover,
+.retailtwin-tour .introjs-donebutton:hover { background: #ea580c; }
+.retailtwin-tour .introjs-progress { background: var(--muted); }
+.retailtwin-tour .introjs-progressbar { background: #f97316; }
+.retailtwin-tour .introjs-bullets ul li a { background: var(--input); }
+.retailtwin-tour .introjs-bullets ul li a.active { background: #f97316; }
+.retailtwin-tour-highlight {
+  border-radius: 10px !important;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, .75), rgba(0, 0, 0, .62) 0 0 0 5000px !important;
+}
+.introjs-arrow.top { border-bottom-color: var(--popover); }
+.introjs-arrow.bottom { border-top-color: var(--popover); }
+.introjs-arrow.left { border-right-color: var(--popover); }
+.introjs-arrow.right { border-left-color: var(--popover); }
+
+@media (prefers-reduced-motion: reduce) {
+  .introjs-tooltip,
+  .introjs-helperLayer { transition: none !important; }
+}

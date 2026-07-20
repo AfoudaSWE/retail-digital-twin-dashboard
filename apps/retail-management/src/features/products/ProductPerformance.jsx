@@ -47,7 +47,7 @@ export default function ProductPerformance() {
     <div>
       <PageHeader title="Product Performance" subtitle="Customer behavior and product engagement analytics" />
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+      <div data-tour="product-kpis" className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
         <MetricCard title="Product Views" value={kpis.productViews} icon={Eye} color="cyan" />
         <MetricCard title="Engagement Rate" value={formatPercent(kpis.engagementRate)} icon={MousePointer} color="blue" />
         <MetricCard title="Pick-up Rate" value={formatPercent(kpis.pickupRate)} icon={Hand} color="violet" />
@@ -57,7 +57,7 @@ export default function ProductPerformance() {
       </div>
 
       {/* Engagement Funnel */}
-      <ChartCard title="Product Engagement Funnel" subtitle="From zone visitors to purchase" className="mb-4">
+      <ChartCard tour="product-funnel" title="Product Engagement Funnel" subtitle="From zone visitors to purchase" className="mb-4">
         <div className="flex items-end gap-3 h-44 px-4">
           {funnel.map((step, i) => {
             const maxVal = funnel[0].value;
@@ -82,7 +82,7 @@ export default function ProductPerformance() {
       </ChartCard>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-2 mb-4">
+      <div data-tour="product-filters" className="flex flex-wrap items-center gap-2 mb-4">
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
           <input
@@ -108,7 +108,7 @@ export default function ProductPerformance() {
       </div>
 
       {/* Product Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div data-tour="product-cards" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
         {filtered.slice(0, 18).map(p => {
           const Icon = TrendIcon[p.trend] || Minus;
           const flagInfo = p.flag ? FLAG_LABELS[p.flag] : null;

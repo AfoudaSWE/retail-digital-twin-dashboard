@@ -49,7 +49,7 @@ export default function CommandCenter() {
       {mLoading ? (
         <LoadingSkeleton type="metrics" rows={8} />
       ) : metrics ? (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+        <div data-tour="command-kpis" className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
           <MetricCard
             title="Customers Inside"
             value={metrics.customersInside.value}
@@ -128,7 +128,7 @@ export default function CommandCenter() {
         </div>
       ) : charts ? (
         <>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+          <div data-tour="command-demand" className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
             {/* Footfall vs Sales */}
             <ChartCard title="Footfall vs Sales" subtitle="Hourly comparison today">
               <div className="h-64">
@@ -179,7 +179,7 @@ export default function CommandCenter() {
             </ChartCard>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+          <div data-tour="command-performance" className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
             {/* Conversion Funnel */}
             <ChartCard title="Sales Conversion Funnel" subtitle="Visitor to purchase journey">
               <div className="space-y-2">
@@ -257,7 +257,7 @@ export default function CommandCenter() {
           </div>
 
           {/* Queue Wait Trend */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+          <div data-tour="command-actions" className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
             <ChartCard title="Queue Wait Time Trend" subtitle="Average and P95 wait times">
               <div className="h-56">
                 <ResponsiveContainer width="100%" height="100%">

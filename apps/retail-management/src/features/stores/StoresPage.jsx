@@ -34,7 +34,7 @@ export default function StoresPage() {
       <PageHeader title="Stores" subtitle="Multi-branch command center — 5 Egyptian branches" />
 
       {/* Map-style summary */}
-      <div className="glass rounded-xl p-5 mb-6">
+      <div data-tour="stores-network" className="glass rounded-xl p-5 mb-6">
         <div className="flex items-center gap-2 mb-4">
           <MapPin size={16} className="text-cyan-400" />
           <h2 className="text-sm font-semibold text-white">Branch Network — Egypt</h2>
@@ -64,7 +64,7 @@ export default function StoresPage() {
       </div>
 
       {/* Best / At Risk */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      <div data-tour="stores-focus" className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <div className="glass rounded-xl p-4">
           <div className="flex items-center gap-2 mb-3">
             <Award size={14} className="text-emerald-400" />
@@ -97,7 +97,7 @@ export default function StoresPage() {
 
       {/* Store Cards */}
       <h2 className="text-sm font-semibold text-gray-300 mb-3">Branch Overview</h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+      <div data-tour="stores-overview" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
         {stores.map(store => (
           <div key={store.id} className="glass rounded-xl p-4 hover:border-white/[0.12] transition-colors">
             <div className="flex items-center justify-between mb-3">
@@ -141,7 +141,7 @@ export default function StoresPage() {
 
       {/* Comparison Table */}
       {compareIds.length >= 2 && (
-        <div className="glass rounded-xl p-4 mb-6">
+        <div data-tour="stores-comparison" className="glass rounded-xl p-4 mb-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-semibold text-white">Branch Comparison</h3>
             <button onClick={() => setCompareIds([])} className="text-gray-500 hover:text-white text-xs">Clear</button>
@@ -186,7 +186,7 @@ export default function StoresPage() {
       )}
 
       {/* Ranking Table */}
-      <div className="glass rounded-xl overflow-hidden">
+      <div data-tour="stores-ranking" className="glass rounded-xl overflow-hidden">
         <div className="px-5 py-3.5 border-b border-white/[0.04]">
           <h3 className="text-sm font-semibold text-gray-200">Store Ranking</h3>
         </div>

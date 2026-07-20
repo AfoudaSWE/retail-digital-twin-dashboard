@@ -43,7 +43,7 @@ export default function QueueAnalytics() {
       <PageHeader title="Queue Analytics" subtitle="Checkout operations and wait time monitoring" />
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+      <div data-tour="queue-kpis" className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
         <MetricCard title="Currently Waiting" value={kpis.currentlyWaiting} icon={Users} color="cyan" tooltip="People currently in checkout queues" />
         <MetricCard title="Avg Wait Time" value={formatDuration(kpis.avgWaitTime)} icon={Clock} color={kpis.avgWaitTime > 300 ? 'red' : 'amber'} tooltip="Average queue waiting time" />
         <MetricCard title="P95 Wait Time" value={formatDuration(kpis.p95WaitTime)} icon={Timer} color="red" tooltip="95th percentile wait time" />
@@ -56,7 +56,7 @@ export default function QueueAnalytics() {
 
       {/* POS Terminal Cards */}
       <h2 className="text-sm font-semibold text-gray-300 mb-3">Checkout Counters</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+      <div data-tour="queue-counters" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
         {terminals.map(pos => (
           <div key={pos.id} className="glass rounded-xl p-4 hover:border-white/[0.12] transition-colors">
             <div className="flex items-center justify-between mb-3">
@@ -88,7 +88,7 @@ export default function QueueAnalytics() {
       </div>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+      <div data-tour="queue-analysis" className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
         <ChartCard title="Queue Length Over Time" subtitle="Total customers waiting">
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
@@ -133,7 +133,7 @@ export default function QueueAnalytics() {
         </ChartCard>
 
         {/* Recommendations */}
-        <ChartCard title="Operational Recommendations" subtitle="Queue optimization suggestions" actions={
+        <ChartCard tour="queue-recommendations" title="Operational Recommendations" subtitle="Queue optimization suggestions" actions={
           <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-400 text-[10px] font-medium">
             <Lightbulb size={10} /> AI Insight
           </span>

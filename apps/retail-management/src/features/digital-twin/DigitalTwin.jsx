@@ -77,7 +77,7 @@ export default function DigitalTwin() {
         <PageHeader title="Live Digital Twin" subtitle="Real-time 3D replay of edge-camera spatial intelligence" />
       </div>
 
-      <div className="mb-4 flex shrink-0 flex-wrap items-center gap-2">
+      <div data-tour="twin-controls" className="mb-4 flex shrink-0 flex-wrap items-center gap-2">
         <ControlButton onClick={toggleSimulation} active={!simulationPaused}>
           {simulationPaused ? <Play size={13} /> : <Pause size={13} />}
           {simulationPaused ? 'Resume' : 'Pause live'}
@@ -101,7 +101,7 @@ export default function DigitalTwin() {
         </div>
       </div>
 
-      <div className="mb-4 grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-4">
+      <div data-tour="twin-health" className="mb-4 grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-4">
         <FeedMetric icon={Users} label="Inside now" value={state.totalInside} detail={`+${state.storeMetrics.entries_last_interval} in · ${state.storeMetrics.exits_last_interval} out`} />
         <FeedMetric icon={Timer} label="Checkout queue" value={checkout?.queueLength ?? 0} detail={`${Math.round(checkout?.avgWait ?? 0)}s average wait`} alert={(checkout?.queueLength ?? 0) >= 4} />
         <FeedMetric icon={Cpu} label="Edge inference" value={`${state.systemHealth.inference_latency_ms.toFixed(1)} ms`} detail={`${state.systemHealth.gpu_utilization_pct.toFixed(1)}% GPU`} />
@@ -109,7 +109,7 @@ export default function DigitalTwin() {
       </div>
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <section className="glass relative min-h-[420px] overflow-hidden rounded-xl border-[var(--border)] bg-black xl:min-h-0">
+        <section data-tour="twin-scene" className="glass relative min-h-[420px] overflow-hidden rounded-xl border-[var(--border)] bg-black xl:min-h-0">
           <div className="pointer-events-none absolute left-4 top-4 z-10 flex items-center gap-2 rounded-lg border border-white/10 bg-black/65 px-3 py-2 backdrop-blur-md">
             <span className="relative flex h-2 w-2">
               {!simulationPaused && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-70" />}
@@ -143,7 +143,7 @@ export default function DigitalTwin() {
             paused={simulationPaused}
           />
 
-          <div className="absolute inset-x-4 bottom-4 z-10 rounded-lg border border-white/10 bg-black/70 px-3 py-2.5 backdrop-blur-md sm:left-auto sm:w-[360px]">
+          <div data-tour="twin-replay" className="absolute inset-x-4 bottom-4 z-10 rounded-lg border border-white/10 bg-black/70 px-3 py-2.5 backdrop-blur-md sm:left-auto sm:w-[360px]">
             <div className="mb-1.5 flex items-center justify-between text-[9px] text-zinc-400">
               <span>{new Date(DIGITAL_TWIN_FEED.startTime).toLocaleTimeString('en-EG')}</span>
               <span className="font-medium text-zinc-200">1-hour replay · 1s playback</span>
@@ -157,12 +157,12 @@ export default function DigitalTwin() {
           {(zoneData || personData) ? (
             <InspectorCard zone={zoneData} person={personData} onClose={() => { setSelectedZone(null); setSelectedCustomer(null); }} />
           ) : (
-            <div className="glass rounded-xl p-4">
+            <div data-tour="twin-inspector" className="glass rounded-xl p-4">
               <div className="mb-2 flex items-center gap-2"><Box size={15} className="text-orange-500" /><h3 className="text-sm font-semibold text-[var(--foreground)]">Scene inspector</h3></div>
               <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">Select a zone or tracked customer to inspect camera confidence, movement, dwell, queue, and checkout intent.</p>
             </div>
           )}
-          <div className="glass flex min-h-[260px] flex-1 flex-col overflow-hidden rounded-xl xl:min-h-0">
+          <div data-tour="twin-activity" className="glass flex min-h-[260px] flex-1 flex-col overflow-hidden rounded-xl xl:min-h-0">
             <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-3">
               <span className="h-1.5 w-1.5 rounded-full bg-orange-500 pulse-live" />
               <h3 className="text-sm font-semibold text-[var(--foreground)]">Feed activity</h3>
@@ -215,7 +215,7 @@ function FeedMetric({ icon: Icon, label, value, detail, alert = false }) {
 
 function InspectorCard({ zone, person, onClose }) {
   return (
-    <div className="glass rounded-xl p-4">
+    <div data-tour="twin-inspector" className="glass rounded-xl p-4">
       <div className="mb-3 flex items-center justify-between">
         <div><p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-orange-500">Selected object</p><h3 className="mt-0.5 text-sm font-semibold text-[var(--foreground)]">{zone ? zone.name : `Track ${person?.id}`}</h3></div>
         <button onClick={onClose} className="grid h-7 w-7 place-items-center rounded-md text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]" aria-label="Close inspector"><X size={14} /></button>

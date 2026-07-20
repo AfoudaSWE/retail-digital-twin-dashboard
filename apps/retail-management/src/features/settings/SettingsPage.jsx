@@ -64,7 +64,7 @@ export default function SettingsPage() {
 
       <div className="flex gap-6">
         {/* Sidebar */}
-        <div className="w-56 shrink-0 hidden md:block">
+        <div data-tour="settings-sections" className="w-56 shrink-0 hidden md:block">
           <div className="space-y-0.5">
             {SECTIONS.map(s => (
               <button
@@ -84,7 +84,7 @@ export default function SettingsPage() {
         </div>
 
         {/* Content */}
-        <div className="flex-1">
+        <div data-tour="settings-content" className="flex-1">
           <div className="glass rounded-xl p-6">
             {activeSection === 'store' && (
               <SettingsSection title="Store Profile">
@@ -204,7 +204,7 @@ export default function SettingsPage() {
             )}
 
             {/* Save button */}
-            <div className="flex items-center gap-3 mt-6 pt-4 border-t border-white/[0.04]">
+            <div data-tour="settings-save" className="flex items-center gap-3 mt-6 pt-4 border-t border-white/[0.04]">
               <button
                 onClick={handleSave}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-cyan-500 text-white text-xs font-semibold hover:bg-cyan-400 transition-colors"

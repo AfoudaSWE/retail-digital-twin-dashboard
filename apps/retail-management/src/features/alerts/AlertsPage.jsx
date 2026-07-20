@@ -56,7 +56,7 @@ export default function AlertsPage() {
       <PageHeader title="Alerts" subtitle={`${activeCount} active alerts, ${criticalCount} critical`} />
 
       {/* Summary */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+      <div data-tour="alerts-summary" className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
         {['critical', 'high', 'medium', 'low'].map(sev => {
           const count = alerts.filter(a => a.severity === sev && a.status === 'active').length;
           const info = SEVERITY_ICONS[sev];
@@ -80,7 +80,7 @@ export default function AlertsPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-2 mb-4">
+      <div data-tour="alerts-filters" className="flex flex-wrap items-center gap-2 mb-4">
         <div className="flex items-center gap-1 text-xs text-gray-400">
           <Filter size={12} />
           Filters:
@@ -117,7 +117,7 @@ export default function AlertsPage() {
       </div>
 
       {/* Alert List */}
-      <div className="space-y-2">
+      <div data-tour="alerts-list" className="space-y-2">
         {filtered.map(alert => {
           const info = SEVERITY_ICONS[alert.severity] || SEVERITY_ICONS.low;
           const isExpanded = selectedAlert === alert.id;

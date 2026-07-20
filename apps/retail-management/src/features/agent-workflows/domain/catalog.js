@@ -106,6 +106,97 @@ export const NODE_CATALOG = [
 ];
 
 export const catalogByType = Object.fromEntries(NODE_CATALOG.map(node => [node.type, node]));
+
+const SPECIAL_NODE_USAGE = {
+  manualTrigger: 'Place it at the start of a workflow. Use Execute in the editor whenever a manager or tester wants to start the flow on demand.',
+  scheduleTrigger: 'Place it at the start, set its cron schedule, and connect it to the first action. Use it for recurring briefs, checks, and reports.',
+  deviceEventTrigger: 'Place it at the start and connect the device event payload to health checks or recovery actions. It runs automatically when device health changes.',
+  webhookTrigger: 'Place it at the start, configure the signed webhook source, and map the verified request payload into downstream nodes.',
+  retailEventTrigger: 'Place it at the start, choose a RetailTwin event, and connect its event payload to the first decision or action.',
+  inventoryEventTrigger: 'Place it at the start of an inventory flow and connect stock-change data to availability checks, alerts, or replenishment actions.',
+  queueEventTrigger: 'Place it at the start of a queue flow and connect queue measurements to thresholds, staffing recommendations, or notifications.',
+  digitalTwinEventTrigger: 'Place it at the start and route Digital Twin occupancy, zone, or movement events into operational decisions.',
+  posEventTrigger: 'Place it at the start and connect POS transaction or health events to sales, support, or recovery actions.',
+  alertTrigger: 'Place it at the start and connect the new alert payload to triage, approval, assignment, or notification nodes.',
+};
+
+const CATEGORY_GUIDES = {
+  trigger: {
+    input: 'A user action, time, webhook, or subscribed business event.',
+    output: 'The trigger payload and execution context.',
+    use: node => `Place ${node.label} at the beginning of the graph, configure its event source, then connect it to the first processing node.`,
+  },
+  agent: {
+    input: 'Store context and outputs from upstream nodes.',
+    output: 'A constrained AI analysis, classification, summary, or recommendation.',
+    use: node => `Connect relevant retail data to ${node.label}, define its instruction or role, and pass its result to an approval, action, or output node.`,
+  },
+  model: {
+    input: 'A prompt and model configuration from an AI node.',
+    output: 'The local model response and usage metadata.',
+    use: node => `Connect ${node.label} to an AI agent, select the local model and temperature, and keep the result connected to a parser or business action.`,
+  },
+  mcp: {
+    input: 'Approved arguments or context from an upstream node.',
+    output: 'A governed MCP resource, prompt, or tool result.',
+    use: node => `Add ${node.label} after the node that prepares its inputs, select an allowed connection or capability, and route the governed result downstream.`,
+  },
+  retail: {
+    input: 'Store scope plus optional filters or upstream context.',
+    output: 'Current retail data or a proposed retail action.',
+    use: node => `Connect ${node.label} where the workflow needs this business information or action, then use its structured output in an agent, decision, report, or notification.`,
+  },
+  inventory: {
+    input: 'Store, product, stock, or replenishment context.',
+    output: 'Inventory data, risk assessment, or a controlled stock action.',
+    use: node => `Connect ${node.label} after a stock trigger or product lookup, configure the product/store scope, and route the result to a decision, approval, or notification.`,
+  },
+  operations: {
+    input: 'Store, device, queue, alert, or staffing context.',
+    output: 'Operational status, recommendation, task, or controlled action.',
+    use: node => `Use ${node.label} after collecting the required operating context. Send high-impact actions through approval and surface the result to the responsible team.`,
+  },
+  flow: {
+    input: 'One or more upstream values or execution paths.',
+    output: 'A controlled branch, transformed path, retry, delay, or stop result.',
+    use: node => `Place ${node.label} between business steps to control execution. Configure its condition or limits and connect every intended output path.`,
+  },
+  approval: {
+    input: 'The proposed action, risk context, and supporting evidence.',
+    output: 'An approved, rejected, or expired decision path.',
+    use: node => `Place ${node.label} immediately before a sensitive action, provide the manager with decision context, and connect the approved and rejected outcomes appropriately.`,
+  },
+  data: {
+    input: 'Structured values from upstream nodes.',
+    output: 'Safely transformed, mapped, sorted, filtered, or aggregated data.',
+    use: node => `Insert ${node.label} before the consumer that needs reshaped data, configure safe expressions, and connect its result to the next node.`,
+  },
+  output: {
+    input: 'The final message, report, response, or structured workflow result.',
+    output: 'A delivered notification, adapter response, export, report, or audit record.',
+    use: node => `Place ${node.label} near the end of a path, map the content from upstream outputs, configure its destination, and test delivery before activation.`,
+  },
+};
+
+const readableSetting = ([key, value]) => {
+  const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, character => character.toUpperCase());
+  if (key === 'retry') return `${label}: ${value.maxAttempts} attempt(s), ${value.backoffMs} ms backoff`;
+  if (typeof value === 'boolean') return `${label}: ${value ? 'Yes' : 'No'}`;
+  if (Array.isArray(value)) return `${label}: ${value.length ? value.join(', ') : 'None selected'}`;
+  return `${label}: ${value}`;
+};
+
+export function getNodeGuide(node) {
+  const guide = CATEGORY_GUIDES[node.category] ?? CATEGORY_GUIDES.flow;
+  return {
+    purpose: node.description,
+    howToUse: SPECIAL_NODE_USAGE[node.type] ?? guide.use(node),
+    input: guide.input,
+    output: guide.output,
+    defaults: Object.entries(node.defaults).map(readableSetting),
+  };
+}
+
 export const RETAIL_EVENTS = ['CUSTOMER_ENTERED_STORE','CUSTOMER_EXITED_STORE','STORE_OCCUPANCY_CHANGED','OCCUPANCY_THRESHOLD_EXCEEDED','CUSTOMER_ENTERED_ZONE','CUSTOMER_LEFT_ZONE','QUEUE_LENGTH_CHANGED','QUEUE_THRESHOLD_EXCEEDED','WAIT_TIME_THRESHOLD_EXCEEDED','PAYMENT_COMPLETED','POS_OFFLINE','POS_RECOVERED','PRODUCT_STOCK_CHANGED','LOW_STOCK_DETECTED','OUT_OF_STOCK_DETECTED','SHELF_REPLENISHMENT_REQUIRED','INVENTORY_DISCREPANCY_DETECTED','CONVERSION_RATE_DROPPED','CAMERA_OFFLINE','DEVICE_OFFLINE','ALERT_CREATED','STORE_CLOSED','DAILY_SUMMARY_REQUESTED'];
 
 export function createWorkflowNode(type, position = { x: 120, y: 120 }) {
