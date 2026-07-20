@@ -1,0 +1,6 @@
+apps/retail-management/**
+node_modules/**
+dist/**
+*.txt
+*.zip
+*.rar

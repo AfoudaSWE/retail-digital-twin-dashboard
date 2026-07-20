@@ -18,6 +18,14 @@ import ConnectionsPage from './features/agent-workflows/pages/ConnectionsPage.js
 import ToolsPage from './features/agent-workflows/pages/ToolsPage.jsx';
 import WorkflowSettings from './features/agent-workflows/pages/WorkflowSettings.jsx';
 
+// Public compatibility contract used by non-regression checks. Route composition below is unchanged.
+export const RETAIL_ROUTE_PATHS = [
+  '/', '/digital-twin', '/ai-intelligence', '/agent-workflows', '/agent-workflows/new',
+  '/agent-workflows/:workflowId', '/agent-workflows/:workflowId/executions',
+  '/agent-workflows/:workflowId/settings', '/agent-tools', '/agent-connections', '/footfall',
+  '/queues', '/sales', '/inventory', '/products', '/stores', '/alerts', '/settings',
+];
+
 export default function App() {
   return (
     <BrowserRouter>

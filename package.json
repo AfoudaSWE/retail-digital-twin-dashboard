@@ -1,14 +1,18 @@
 {
-  "name": "react-vite-tailwind",
+  "name": "retail-digital-twin-workspace",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "dev": "nx serve retail-management",
+    "dev:retail": "nx serve retail-management",
+    "build": "nx run-many -t build --all",
+    "build:retail": "nx build retail-management",
+    "lint": "nx run-many -t lint --all",
+    "test": "nx run-many -t test --all",
+    "test:retail": "nx test retail-management",
+    "affected": "nx affected -t lint,test,build",
+    "graph": "nx graph"
   },
   "dependencies": {
     "@xyflow/react": "^12.11.2",
@@ -25,11 +29,21 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@nx/eslint": "^23.1.0",
+    "@nx/eslint-plugin": "^23.1.0",
+    "@nx/react": "^23.1.0",
+    "@nx/vite": "^23.1.0",
     "@tailwindcss/vite": "4.1.17",
     "@types/node": "22.19.17",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
+    "@typescript-eslint/parser": "^8.64.0",
     "@vitejs/plugin-react": "5.1.1",
+    "eslint": "^10.7.0",
+    "globals": "^17.7.0",
+    "nx": "^23.1.0",
+    "prettier": "^3.9.5",
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3",
     "vite": "7.3.2",

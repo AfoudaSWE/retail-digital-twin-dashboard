@@ -19,7 +19,7 @@
     /* Path mapping */
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@retail/*": ["apps/retail-management/src/*"]
     },
 
     /* Linting */
@@ -28,5 +28,5 @@
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["apps", "libs", "*.config.*"]
 }

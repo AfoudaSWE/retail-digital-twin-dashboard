@@ -10,7 +10,13 @@ const __dirname = path.dirname(__filename);
 
 // https://vite.dev/config/
 export default defineConfig({
+  root: __dirname,
+  cacheDir: '../../node_modules/.vite/apps/retail-management',
   plugins: [react(), tailwindcss(), viteSingleFile()],
+  build: {
+    outDir: '../../dist/apps/retail-management',
+    emptyOutDir: true,
+  },
   server: {
     proxy: {
       '/ollama': {
@@ -23,6 +29,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),
+      "@retail": path.resolve(__dirname, "src"),
     },
   },
 });

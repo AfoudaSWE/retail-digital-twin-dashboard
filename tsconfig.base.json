@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@retail/*": ["apps/retail-management/src/*"]
+    }
+  }
+}
