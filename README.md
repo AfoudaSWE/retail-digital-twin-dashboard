@@ -82,6 +82,7 @@ compatibility surface. Retail does not depend on Supermarket libraries.
 
 ## Documentation
 
+- [Architecture plan](docs/architecture-plan.md)
 - [Supermarket architecture and extension guide](docs/supermarket-retail-management.md)
 - [Agent Workflows user guide](apps/retail-management/src/features/agent-workflows/README.md)
 - [Agent Workflows architecture and production notes](docs/agent-workflows.md)
