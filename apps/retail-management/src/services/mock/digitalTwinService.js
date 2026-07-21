@@ -16,12 +16,12 @@ const CAMERA_POSITIONS = {
 };
 
 const SHELVES = [
-  { id: 'mobile-01', x: 5, y: 3.1, w: 4, h: 0.5, zone: 'mobiles_section' },
-  { id: 'mobile-02', x: 5, y: 5.7, w: 4, h: 0.5, zone: 'mobiles_section' },
-  { id: 'laptop-01', x: 11, y: 3.1, w: 4, h: 0.7, zone: 'laptops_section' },
-  { id: 'laptop-02', x: 11, y: 5.7, w: 4, h: 0.7, zone: 'laptops_section' },
-  { id: 'accessory-01', x: 17, y: 3.1, w: 5, h: 0.45, zone: 'accessories_section' },
-  { id: 'accessory-02', x: 17, y: 5.7, w: 5, h: 0.45, zone: 'accessories_section' },
+  { id: 'mobile-01', label: 'Mobile display A', x: 5, y: 3.1, w: 4, h: 0.5, zone: 'mobiles_section', stockStatus: 'unavailable' },
+  { id: 'mobile-02', label: 'Mobile display B', x: 5, y: 5.7, w: 4, h: 0.5, zone: 'mobiles_section', stockStatus: 'unavailable' },
+  { id: 'laptop-01', label: 'Laptop display A', x: 11, y: 3.1, w: 4, h: 0.7, zone: 'laptops_section', stockStatus: 'unavailable' },
+  { id: 'laptop-02', label: 'Laptop display B', x: 11, y: 5.7, w: 4, h: 0.7, zone: 'laptops_section', stockStatus: 'unavailable' },
+  { id: 'accessory-01', label: 'Accessory gondola A', x: 17, y: 3.1, w: 5, h: 0.45, zone: 'accessories_section', stockStatus: 'unavailable' },
+  { id: 'accessory-02', label: 'Accessory gondola B', x: 17, y: 5.7, w: 5, h: 0.45, zone: 'accessories_section', stockStatus: 'unavailable' },
 ];
 
 function parseFeed(raw) {

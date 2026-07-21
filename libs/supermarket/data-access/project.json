@@ -1,0 +1,7 @@
+{
+  "name": "supermarket-data-access",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/supermarket/data-access/src",
+  "projectType": "library",
+  "tags": ["type:data-access", "scope:supermarket"]
+}

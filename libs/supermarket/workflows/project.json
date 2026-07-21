@@ -1,0 +1,7 @@
+{
+  "name": "supermarket-workflows",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/supermarket/workflows/src",
+  "projectType": "library",
+  "tags": ["type:feature", "scope:supermarket"]
+}

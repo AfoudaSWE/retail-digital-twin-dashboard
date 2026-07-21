@@ -1,0 +1,7 @@
+{
+  "name": "mock-data-supermarket",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/mock-data/supermarket/src",
+  "projectType": "library",
+  "tags": ["type:data", "scope:supermarket"]
+}

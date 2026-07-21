@@ -874,7 +874,7 @@ Supermarket-specific nodes, templates, tools, and triggers must live under Super
 
 If the current Ollama model is:
 
-qwen3.5:9b
+qwen3.5:4b
 
 reuse the same configured provider.
 

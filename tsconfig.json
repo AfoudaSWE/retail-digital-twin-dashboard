@@ -19,7 +19,17 @@
     /* Path mapping */
     "baseUrl": ".",
     "paths": {
-      "@retail/*": ["apps/retail-management/src/*"]
+      "@retail/*": ["apps/retail-management/src/*"],
+      "@supermarket/configuration": [
+        "libs/supermarket/configuration/src/index.js"
+      ],
+      "@supermarket/models": ["libs/supermarket/models/src/index.js"],
+      "@supermarket/data-access": ["libs/supermarket/data-access/src/index.js"],
+      "@supermarket/digital-twin": [
+        "libs/supermarket/digital-twin/src/index.js"
+      ],
+      "@supermarket/workflows": ["libs/supermarket/workflows/src/index.js"],
+      "@mock-data/supermarket": ["libs/mock-data/supermarket/src/index.js"]
     },
 
     /* Linting */

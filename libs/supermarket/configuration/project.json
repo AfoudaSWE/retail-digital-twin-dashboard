@@ -1,0 +1,7 @@
+{
+  "name": "supermarket-configuration",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/supermarket/configuration/src",
+  "projectType": "library",
+  "tags": ["type:config", "scope:supermarket"]
+}

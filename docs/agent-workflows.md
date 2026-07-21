@@ -12,7 +12,7 @@ Agent Workflows is the visual automation feature for RetailTwin. It combines ret
 - `src/features/agent-workflows/pages`: workflow management, editor, history, settings, tools, and connections.
 - `src/features/agent-workflows/__tests__`: graph, expression, template, RBAC/tool scope, and queue-approval integration tests.
 
-The browser runtime executes graph dependencies, validates cycles and configuration, passes structured outputs, pauses for approval, supports cancellation, records node duration/errors, and uses the existing mock retail services. Agent nodes call the configured Ollama `qwen3.5:9b` model and retain its recommendation, raw response, structured result, model name, and duration in node execution output. It never evaluates user JavaScript.
+The browser runtime executes graph dependencies, validates cycles and configuration, passes structured outputs, pauses for approval, supports cancellation, records node duration/errors, and uses the existing mock retail services. Agent nodes call the configured Ollama `qwen3.5:4b` model and retain its recommendation, raw response, structured result, model name, and duration in node execution output. It never evaluates user JavaScript.
 
 ## Run locally
 
@@ -27,23 +27,23 @@ Open `/agent-workflows`. Drag nodes from the library, connect handles, configure
 
 ## Ollama
 
-The default model is `qwen3.5:9b`.
+The default model is `qwen3.5:4b`.
 
 ```bash
 ollama serve
-ollama pull qwen3.5:9b
-ollama run qwen3.5:9b
+ollama pull qwen3.5:4b
+ollama run qwen3.5:4b
 ```
 
 Recommended gateway environment variables:
 
 ```dotenv
 OLLAMA_BASE_URL=http://localhost:11434
-OLLAMA_MODEL=qwen3.5:9b
+OLLAMA_MODEL=qwen3.5:4b
 OLLAMA_REQUEST_TIMEOUT_MS=120000
 ```
 
-The current Vite development proxy supports the existing local AI screen, Agent Connections health test, and workflow agent execution. Workflows never silently switch to a cloud model. A missing model shows: `Model qwen3.5:9b is not available. Run: ollama pull qwen3.5:9b`.
+The current Vite development proxy supports the existing local AI screen, Agent Connections health test, and workflow agent execution. Workflows never silently switch to a cloud model. A missing model shows: `Model qwen3.5:4b is not available. Run: ollama pull qwen3.5:4b`.
 
 For production, replace browser Ollama calls with authenticated gateway endpoints for health, models, test, chat streaming, cancellation, structured JSON validation, timeouts, and redacted audit metadata.
 

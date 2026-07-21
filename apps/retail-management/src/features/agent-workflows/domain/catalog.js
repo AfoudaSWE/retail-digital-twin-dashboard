@@ -31,7 +31,7 @@ const item = (type, label, category, icon, description, defaults = {}) => ({
 const agentDefaults = (role, systemInstruction) => ({
   role,
   systemInstruction,
-  model: 'qwen3.5:9b',
+  model: 'qwen3.5:4b',
   maxSteps: 6,
   temperature: 0.2,
 });
@@ -47,7 +47,7 @@ export const NODE_CATALOG = [
   item('posEventTrigger','POS Event Trigger','trigger',ShoppingCart,'Subscribe to POS events.'),
   item('alertTrigger','Alert Trigger','trigger',Bell,'Start when an alert is created.'),
   item('deviceEventTrigger','Device Event Trigger','trigger',Monitor,'Start from device health events.'),
-  item('ollamaChatModel','Ollama Chat Model','model',BrainCircuit,'Local Ollama model provider.',{ model:'qwen3.5:9b', temperature:.2, contextLength:8192 }),
+  item('ollamaChatModel','Ollama Chat Model','model',BrainCircuit,'Local Ollama model provider.',{ model:'qwen3.5:4b', temperature:.2, contextLength:8192 }),
   item('aiAgent','AI Agent','agent',Bot,'Tool-using constrained AI agent.',{ ...agentDefaults('Retail operations analyst','Analyze the supplied store context and produce safe, evidence-based actions.'), toolCallLimit:4, allowedTools:[] }),
   item('retailAnalystAgent','Retail Analyst Agent','agent',Bot,'Analyze retail performance.',agentDefaults('Retail performance analyst','Explain KPI movement, identify root causes, and prioritize measurable retail actions.')),
   item('inventoryAgent','Inventory Agent','agent',Bot,'Recommend safe inventory actions.',agentDefaults('Inventory optimization analyst','Assess availability, stock cover, and demand before recommending replenishment or transfer actions.')),

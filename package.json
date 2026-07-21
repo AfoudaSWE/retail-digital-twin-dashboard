@@ -6,11 +6,14 @@
   "scripts": {
     "dev": "nx serve retail-management",
     "dev:retail": "nx serve retail-management",
+    "dev:supermarket": "nx serve supermarket-retail-management",
     "build": "nx run-many -t build --all",
     "build:retail": "nx build retail-management",
+    "build:supermarket": "nx build supermarket-retail-management",
     "lint": "nx run-many -t lint --all",
     "test": "nx run-many -t test --all",
     "test:retail": "nx test retail-management",
+    "mcp:test-server": "node scripts/simple-mcp-server.mjs",
     "affected": "nx affected -t lint,test,build",
     "graph": "nx graph"
   },

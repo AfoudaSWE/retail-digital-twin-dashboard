@@ -161,7 +161,7 @@ export default function AIIntelligence() {
           <Field label="Model" value={config.model} onChange={value => setConfig(previous => ({ ...previous, model: value }))} />
           <button onClick={saveSettings} className="ui-button ui-button-primary h-10 px-4 text-xs font-semibold">Save & test</button>
           <p className="text-[10px] text-[var(--muted-foreground)] md:col-span-3">
-            Required locally: <code className="rounded bg-[var(--muted)] px-1.5 py-0.5 text-orange-500">ollama pull qwen3.5:9b</code>. If the browser blocks access, start Ollama with this app origin allowed in <code>OLLAMA_ORIGINS</code>.
+            Required locally: <code className="rounded bg-[var(--muted)] px-1.5 py-0.5 text-orange-500">ollama pull qwen3.5:4b</code>. If the browser blocks access, start Ollama with this app origin allowed in <code>OLLAMA_ORIGINS</code>.
           </p>
           {connection.error && <p className="text-[10px] text-red-500 md:col-span-3">{connection.error}</p>}
         </div>

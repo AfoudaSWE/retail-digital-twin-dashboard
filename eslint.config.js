@@ -18,11 +18,22 @@ export default [
         "error",
         {
           enforceBuildableLibDependency: true,
-          allow: ["^.*/vite.config\\.[jt]s$"],
+          allow: [
+            "^.*/vite.config\\.[jt]s$",
+            "^@retail/(index\\.css|components/common/.*|features/agent-workflows/.*)$",
+          ],
           depConstraints: [
             {
               sourceTag: "scope:retail",
-              onlyDependOnLibsWithTags: ["scope:retail"],
+              onlyDependOnLibsWithTags: ["scope:retail", "scope:shared"],
+            },
+            {
+              sourceTag: "scope:supermarket",
+              onlyDependOnLibsWithTags: [
+                "scope:supermarket",
+                "scope:retail",
+                "scope:shared",
+              ],
             },
           ],
         },
@@ -44,10 +55,21 @@ export default [
       "@nx/enforce-module-boundaries": [
         "error",
         {
+          allow: [
+            "^@retail/(index\\.css|components/common/.*|features/agent-workflows/.*)$",
+          ],
           depConstraints: [
             {
               sourceTag: "scope:retail",
-              onlyDependOnLibsWithTags: ["scope:retail"],
+              onlyDependOnLibsWithTags: ["scope:retail", "scope:shared"],
+            },
+            {
+              sourceTag: "scope:supermarket",
+              onlyDependOnLibsWithTags: [
+                "scope:supermarket",
+                "scope:retail",
+                "scope:shared",
+              ],
             },
           ],
         },

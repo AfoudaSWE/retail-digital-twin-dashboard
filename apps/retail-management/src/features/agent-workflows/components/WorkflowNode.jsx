@@ -13,7 +13,7 @@ export default function WorkflowNode({data,selected}){
       <div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold">{data.label}</p><p className="mt-0.5 truncate text-[10px] text-[var(--muted-foreground)]">{definition?.description}</p></div>
       <Status size={13} className={data.status==='RUNNING'?'animate-spin text-orange-500':data.status==='SUCCEEDED'?'text-emerald-500':data.status==='FAILED'?'text-red-500':'text-[var(--muted-foreground)]'}/>
     </div>
-    <div className="flex items-center justify-between border-t border-[var(--border)] px-3 py-1.5 text-[9px] text-[var(--muted-foreground)]"><span>{data.category==='agent'?`LLM · ${data.config?.model||'qwen3.5:9b'}`:style.label}</span><span>{data.durationMs?`${data.durationMs} ms`:data.status||'IDLE'}</span></div>
+    <div className="flex items-center justify-between border-t border-[var(--border)] px-3 py-1.5 text-[9px] text-[var(--muted-foreground)]"><span>{data.category==='agent'?`LLM · ${data.config?.model||'qwen3.5:4b'}`:style.label}</span><span>{data.durationMs?`${data.durationMs} ms`:data.status||'IDLE'}</span></div>
     <Handle type="source" position={Position.Right}/>
   </div>
 }

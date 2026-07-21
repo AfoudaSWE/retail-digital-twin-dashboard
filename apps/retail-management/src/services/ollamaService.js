@@ -1,6 +1,6 @@
 const DEFAULT_CONFIG = {
   endpoint: import.meta.env.DEV ? '/ollama' : 'http://127.0.0.1:11434',
-  model: 'qwen3.5:9b',
+  model: 'qwen3.5:4b',
 };
 
 export function getOllamaConfig() {

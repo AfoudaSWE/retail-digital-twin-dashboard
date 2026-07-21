@@ -146,14 +146,26 @@ They do not silently use a cloud model. If Ollama or the selected model is unava
 
 ### Ollama setup
 
-The default model is `qwen3.5:9b`:
+The default model is `qwen3.5:4b`:
 
 ```bash
 ollama serve
-ollama pull qwen3.5:9b
+ollama pull qwen3.5:4b
 ```
 
 Use `/agent-connections` to test the local Ollama connection. A different locally installed model can be entered in the selected agent's **Ollama model** field.
+
+### MCP connection test
+
+The **Agent Connections** page supports MCP servers using Streamable HTTP. To run the bundled no-dependency test server from the workspace root:
+
+```bash
+npm run mcp:test-server
+```
+
+Then open `/agent-connections`, choose **Add MCP server**, keep the default endpoint `http://127.0.0.1:7331/mcp`, and select **Add and test**. A successful discovery shows the `echo` and `store_status` tools. The test server binds only to localhost and permits the local Vite origins on ports 4200 and 5173.
+
+The browser client performs the MCP initialization lifecycle and `tools/list` request. Remote endpoints must use HTTP or HTTPS and allow the application origin through CORS. Authenticated production MCP servers still require a backend gateway so credentials are not stored in browser state.
 
 ## Passing data between nodes
 

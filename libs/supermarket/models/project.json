@@ -1,0 +1,7 @@
+{
+  "name": "supermarket-models",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/supermarket/models/src",
+  "projectType": "library",
+  "tags": ["type:domain", "scope:supermarket"]
+}
