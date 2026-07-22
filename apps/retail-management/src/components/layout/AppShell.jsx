@@ -4,6 +4,7 @@ import Sidebar from './Sidebar.jsx';
 import Topbar from './Topbar.jsx';
 import { useEffect } from 'react';
 import ProductTour from '../onboarding/ProductTour.jsx';
+import CopilotChat from '../ai/CopilotChat.jsx';
 
 export default function AppShell() {
   const sidebarCollapsed = useAppStore(s => s.sidebarCollapsed);
@@ -39,6 +40,7 @@ export default function AppShell() {
       </div>
 
       <Topbar />
+      <CopilotChat />
       <main
         className={`pt-14 min-h-screen transition-all duration-300 ${
           sidebarCollapsed ? 'lg:pl-[68px]' : 'lg:pl-[240px]'

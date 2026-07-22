@@ -123,6 +123,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ui-button:hover { background: var(--muted); border-color: var(--input); }
+.twin-control { height: 2rem; min-height: 2rem; padding: 0 .5rem; font-size: .6875rem; line-height: 1rem; }
 .ui-button:active { transform: translateY(1px); }
 .ui-button-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
 .ui-button-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }

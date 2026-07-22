@@ -88,6 +88,12 @@ compatibility surface. Retail does not depend on Supermarket libraries.
 - [Agent Workflows architecture and production notes](docs/agent-workflows.md)
 - [Retail non-regression guide](docs/retail-non-regression.md)
 
+## OpenCode skills
+
+Project-local coding skills are stored in `.opencode/skills/` and are auto-discovered by OpenCode.
+They cover architecture, Nx, JavaScript, React/Vite, HTML/CSS accessibility, API data access,
+Digital Twin simulation, workflow safety, performance/security, and verification.
+
 ## Protected Retail boundary
 
 Retail routes, navigation, formulas, service/event contracts, data, theme, Digital Twin, workflows,

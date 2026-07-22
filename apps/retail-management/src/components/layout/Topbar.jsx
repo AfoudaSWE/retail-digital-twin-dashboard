@@ -1,12 +1,15 @@
 import { useAppStore } from '../../store/appStore';
 import {
-  Search, Bell, Moon, Sun, Activity, Signal, Menu, Play, Pause, RotateCcw, CircleHelp
+  Search, Bell, Moon, Sun, Activity, Signal, Menu, Play, Pause, RotateCcw, CircleHelp, ChevronDown, LogOut
 } from 'lucide-react';
 import StoreSelector from '../common/StoreSelector.jsx';
 import { useState } from 'react';
 
 export default function Topbar() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const authUser = useAppStore(s => s.authUser);
+  const logout = useAppStore(s => s.logout);
   const sidebarCollapsed = useAppStore(s => s.sidebarCollapsed);
   const liveMode = useAppStore(s => s.liveMode);
   const setLiveMode = useAppStore(s => s.setLiveMode);
@@ -171,15 +174,20 @@ export default function Topbar() {
           <span className="text-[11px] text-gray-400">OK</span>
         </div>
 
-        {/* User */}
-        <button className="flex items-center gap-2 px-1.5 sm:px-2 py-1.5 rounded-lg hover:bg-[var(--muted)] transition-colors">
-          <div className="w-7 h-7 rounded-full bg-brand-500 flex items-center justify-center shrink-0 ring-2 ring-orange-500/15">
-            <span className="text-[11px] font-bold text-white">RM</span>
-          </div>
-          <div className="hidden lg:block text-left">
-            <p className="text-xs font-medium text-gray-200">Retail Manager</p>
-          </div>
-        </button>
+        {/* User session */}
+        <div className="relative">
+          <button onClick={() => setUserMenuOpen(open => !open)} className="flex items-center gap-2 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-[var(--muted)] sm:px-2" aria-label="Open user menu" aria-expanded={userMenuOpen}>
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-500 ring-2 ring-orange-500/15"><span className="text-[11px] font-bold text-white">RA</span></div>
+            <div className="hidden text-left lg:block"><p className="max-w-36 truncate text-xs font-medium text-gray-200">{authUser?.displayName ?? 'Retail Administrator'}</p><p className="text-[9px] text-[var(--muted-foreground)]">{authUser?.role ?? 'ADMIN'}</p></div>
+            <ChevronDown size={12} className="hidden text-[var(--muted-foreground)] lg:block" />
+          </button>
+          {userMenuOpen && (
+            <div className="absolute right-0 top-11 z-50 w-60 rounded-xl border border-[var(--border)] bg-[var(--popover)] p-2 text-[var(--foreground)] shadow-2xl">
+              <div className="border-b border-[var(--border)] px-2 py-2"><p className="truncate text-xs font-semibold">{authUser?.displayName}</p><p className="mt-0.5 truncate text-[10px] text-[var(--muted-foreground)]">{authUser?.email}</p></div>
+              <button onClick={logout} className="mt-1 flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-red-500 hover:bg-red-500/10"><LogOut size={14} />Log out</button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

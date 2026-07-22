@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { authenticate, clearSession, readSession, saveSession } from '../services/authService';
 
 const STORES = [
   { id: 'cfc', name: 'Cairo Festival City', city: 'Cairo', status: 'live', lat: 30.0291, lng: 31.4084 },
@@ -16,6 +17,17 @@ const getInitialTheme = () => {
 };
 
 export const useAppStore = create((set, get) => ({
+  authUser: readSession()?.user ?? null,
+  login: async (credentials, remember = false) => {
+    const session = await authenticate(credentials);
+    saveSession(session, remember);
+    set({ authUser: session.user });
+    return session.user;
+  },
+  logout: () => {
+    clearSession();
+    set({ authUser: null, sidebarOpen: false, notifications: [] });
+  },
   stores: STORES,
   selectedStoreId: 'cfc',
   sidebarOpen: false,

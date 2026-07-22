@@ -1,8 +1,0 @@
-How to Use It
-Replay the file sequentially at 5-second intervals to simulate live camera feed data hitting your backend
-
-Use the tracked_individuals[].path_trace arrays to test your digital twin's flow-rendering logic
-
-Use the will_purchase_signal field (populated only at checkout) to test your POS-correlation logic — customers who never reach checkout represent lost-conversion cases for your funnel analysis
-
-Use the alerts array (triggers when checkout queue hits 4+) to test your real-time alerting pipeline

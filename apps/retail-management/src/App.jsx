@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { HashRouter, Routes, Route } from 'react-router-dom';
 import AppShell from './components/layout/AppShell.jsx';
 import CommandCenter from './features/dashboard/CommandCenter.jsx';
 import DigitalTwin from './features/digital-twin/DigitalTwin.jsx';
@@ -17,6 +17,8 @@ import ExecutionsPage from './features/agent-workflows/pages/ExecutionsPage.jsx'
 import ConnectionsPage from './features/agent-workflows/pages/ConnectionsPage.jsx';
 import ToolsPage from './features/agent-workflows/pages/ToolsPage.jsx';
 import WorkflowSettings from './features/agent-workflows/pages/WorkflowSettings.jsx';
+import LoginPage from './features/auth/LoginPage.jsx';
+import { PublicOnly, RequireAuth } from './features/auth/AuthGuards.jsx';
 
 // Public compatibility contract used by non-regression checks. Route composition below is unchanged.
 export const RETAIL_ROUTE_PATHS = [
@@ -28,29 +30,32 @@ export const RETAIL_ROUTE_PATHS = [
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Routes>
-        <Route element={<AppShell />}>
-          <Route path="/" element={<CommandCenter />} />
-          <Route path="/digital-twin" element={<DigitalTwin />} />
-          <Route path="/ai-intelligence" element={<AIIntelligence />} />
-          <Route path="/agent-workflows" element={<WorkflowList />} />
-          <Route path="/agent-workflows/new" element={<WorkflowEditor />} />
-          <Route path="/agent-workflows/:workflowId" element={<WorkflowEditor />} />
-          <Route path="/agent-workflows/:workflowId/executions" element={<ExecutionsPage />} />
-          <Route path="/agent-workflows/:workflowId/settings" element={<WorkflowSettings />} />
-          <Route path="/agent-tools" element={<ToolsPage />} />
-          <Route path="/agent-connections" element={<ConnectionsPage />} />
-          <Route path="/footfall" element={<FootfallAnalytics />} />
-          <Route path="/queues" element={<QueueAnalytics />} />
-          <Route path="/sales" element={<SalesIntelligence />} />
-          <Route path="/inventory" element={<InventoryPage />} />
-          <Route path="/products" element={<ProductPerformance />} />
-          <Route path="/stores" element={<StoresPage />} />
-          <Route path="/alerts" element={<AlertsPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />
+        <Route element={<RequireAuth />}>
+          <Route element={<AppShell />}>
+            <Route path="/" element={<CommandCenter />} />
+            <Route path="/digital-twin" element={<DigitalTwin />} />
+            <Route path="/ai-intelligence" element={<AIIntelligence />} />
+            <Route path="/agent-workflows" element={<WorkflowList />} />
+            <Route path="/agent-workflows/new" element={<WorkflowEditor />} />
+            <Route path="/agent-workflows/:workflowId" element={<WorkflowEditor />} />
+            <Route path="/agent-workflows/:workflowId/executions" element={<ExecutionsPage />} />
+            <Route path="/agent-workflows/:workflowId/settings" element={<WorkflowSettings />} />
+            <Route path="/agent-tools" element={<ToolsPage />} />
+            <Route path="/agent-connections" element={<ConnectionsPage />} />
+            <Route path="/footfall" element={<FootfallAnalytics />} />
+            <Route path="/queues" element={<QueueAnalytics />} />
+            <Route path="/sales" element={<SalesIntelligence />} />
+            <Route path="/inventory" element={<InventoryPage />} />
+            <Route path="/products" element={<ProductPerformance />} />
+            <Route path="/stores" element={<StoresPage />} />
+            <Route path="/alerts" element={<AlertsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+          </Route>
         </Route>
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 }

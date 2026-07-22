@@ -124,7 +124,7 @@ export default function DigitalTwin() {
             <Layers3 size={13} /> Layers
           </ControlButton>
           {layersOpen && (
-            <div className="absolute left-0 top-11 z-30 grid w-56 grid-cols-1 gap-1 rounded-xl border border-[var(--border)] bg-[var(--card)] p-2 shadow-2xl" role="group" aria-label="Scene layers">
+            <div className="absolute left-0 top-9 z-30 grid w-56 grid-cols-1 gap-1 rounded-xl border border-[var(--border)] bg-[var(--card)] p-2 shadow-2xl" role="group" aria-label="Scene layers">
               {Object.entries(LAYER_META).map(([name, meta]) => (
                 <LayerToggle key={name} active={layers[name]} onClick={() => toggleLayer(name)} icon={meta.icon} label={meta.label} />
               ))}
@@ -272,15 +272,15 @@ function focusSelection(selection, selectPreset) {
 }
 
 function ControlButton({ children, onClick, active = false, label }) {
-  return <button onClick={onClick} aria-label={label} className={`ui-button px-3 py-2 text-xs font-medium ${active ? 'border-cyan-500/30 text-cyan-500' : ''}`}>{children}</button>;
+  return <button onClick={onClick} aria-label={label} className={`ui-button twin-control whitespace-nowrap font-medium ${active ? 'border-cyan-500/30 text-cyan-500' : ''}`}>{children}</button>;
 }
 
 function SelectControl({ value, onChange, label, icon: Icon, children }) {
   return (
-    <label className="ui-button gap-1.5 px-2 py-0 text-[11px] text-[var(--muted-foreground)]">
+    <label className="ui-button twin-control gap-1.5 text-[var(--muted-foreground)]">
       <Icon size={12} aria-hidden="true" />
       <span className="sr-only">{label}</span>
-      <select value={value} onChange={event => onChange(event.target.value)} className="h-8 max-w-28 bg-transparent text-[11px] text-[var(--foreground)] outline-none" aria-label={label}>{children}</select>
+      <select value={value} onChange={event => onChange(event.target.value)} className="h-full max-w-28 bg-transparent text-[11px] text-[var(--foreground)] outline-none" aria-label={label}>{children}</select>
     </label>
   );
 }

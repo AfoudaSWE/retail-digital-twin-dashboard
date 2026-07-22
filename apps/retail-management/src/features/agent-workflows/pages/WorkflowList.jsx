@@ -15,6 +15,8 @@ import {
   List,
   Activity,
   RotateCcw,
+  Wrench,
+  PlugZap,
 } from "lucide-react";
 import { useWorkflowStore } from "../store/workflowStore";
 import { WORKFLOW_TEMPLATES } from "../domain/templates";
@@ -64,7 +66,15 @@ export default function WorkflowList() {
             approvals.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
+          <Link to="/agent-tools" className="ui-button px-3 py-2 text-xs">
+            <Wrench size={13} />
+            Agent Tools
+          </Link>
+          <Link to="/agent-connections" className="ui-button px-3 py-2 text-xs">
+            <PlugZap size={13} />
+            Agent Connections
+          </Link>
           <button onClick={reset} className="ui-button px-3 py-2 text-xs">
             <RotateCcw size={13} />
             Reset executions
