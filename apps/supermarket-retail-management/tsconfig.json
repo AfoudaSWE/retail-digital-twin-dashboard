@@ -1,8 +1,0 @@
-{
-  "extends": "../../tsconfig.json",
-  "include": [
-    "src",
-    "../../libs/supermarket",
-    "../../libs/mock-data/supermarket"
-  ]
-}

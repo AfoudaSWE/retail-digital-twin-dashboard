@@ -14,18 +14,15 @@ are:
 
 ## 2. Current System
 
-The repository is an Nx integrated workspace with two independently served React/Vite applications:
+The repository is an Nx integrated workspace with one served React/Vite application and preserved
+Supermarket domain libraries:
 
 ```text
-RetailTwin                         SupermarketTwin AI
-apps/retail-management              apps/supermarket-retail-management
-        |                                      |
-        | protected compatibility surface      |
-        +-------------------+------------------+
-                            |
-              supermarket configuration and domain
-                            |
-       libs/supermarket/* + libs/mock-data/supermarket
+RetailTwin
+apps/retail-management
+
+Preserved domain libraries
+libs/supermarket/* + libs/mock-data/supermarket
 ```
 
 ### Applications
@@ -33,9 +30,8 @@ apps/retail-management              apps/supermarket-retail-management
 `retail-management` owns the original Retail routes, providers, mock services, Digital Twin, AI
 Insights, and Agent Workflow implementation. It is the protected baseline.
 
-`supermarket-retail-management` owns Supermarket routes and pages. It imports Supermarket-specific
-configuration, models, repository services, Digital Twin simulation, and workflow extensions. Its
-workflow screens reuse the Retail workflow editor and runtime through the current compatibility alias.
+The former Supermarket application has been removed. Its domain libraries remain available for future
+reuse but are not exposed through a served application.
 
 ### Supermarket libraries
 
