@@ -2,7 +2,7 @@ import { useAppStore } from '../../store/appStore';
 import { Clock, Wifi, Download, GitCompare } from 'lucide-react';
 import { format } from 'date-fns';
 
-export default function PageHeader({ title, subtitle, actions }) {
+export default function PageHeader({ title, subtitle, actions, showDefaultActions = true }) {
   const { liveMode } = useAppStore();
   const store = useAppStore(s => s.stores.find(st => st.id === s.selectedStoreId));
   const now = new Date();
@@ -27,14 +27,16 @@ export default function PageHeader({ title, subtitle, actions }) {
       </div>
       <div className="flex items-center gap-2">
         {actions}
-        <button className="ui-button hidden sm:flex px-3 py-2 text-xs font-medium">
-          <GitCompare size={13} />
-          Compare
-        </button>
-        <button className="ui-button hidden sm:flex px-3 py-2 text-xs font-medium">
-          <Download size={13} />
-          Export
-        </button>
+        {showDefaultActions && <>
+          <button className="ui-button hidden sm:flex px-3 py-2 text-xs font-medium">
+            <GitCompare size={13} />
+            Compare
+          </button>
+          <button className="ui-button hidden sm:flex px-3 py-2 text-xs font-medium">
+            <Download size={13} />
+            Export
+          </button>
+        </>}
       </div>
     </div>
   );

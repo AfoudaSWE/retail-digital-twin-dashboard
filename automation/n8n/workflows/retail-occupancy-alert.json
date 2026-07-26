@@ -1,0 +1,75 @@
+{
+  "name": "Retail Occupancy Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "retail-occupancy-alert",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook",
+      "name": "Protected Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "retail-occupancy-alert"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $json.body ?? $json;\nconst supplied = $json.headers?.['x-realtwin-webhook-secret'];\nconst expected = $env.N8N_WEBHOOK_SECRET;\nif (!expected || supplied !== expected) throw new Error('Unauthorized webhook request');\nconst required = ['storeId','currentOccupancy','capacity','timestamp'];\nfor (const key of required) if (input[key] === undefined || input[key] === null) throw new Error(`Missing ${key}`);\nif (input.eventType !== 'OCCUPANCY_THRESHOLD_EXCEEDED') throw new Error('Invalid eventType');\nif (!Number.isFinite(input.currentOccupancy) || !Number.isFinite(input.capacity) || input.capacity <= 0) throw new Error('Invalid occupancy values');\nconst percentage = (input.currentOccupancy / input.capacity) * 100;\nconst severity = percentage >= 100 ? 'critical' : percentage >= 90 ? 'warning' : 'information';\nreturn [{json:{accepted:true,workflow:'retail-occupancy-alert',severity,message:`Store occupancy has reached ${percentage.toFixed(1)}%`,correlationId:$json.headers?.['x-correlation-id'] ?? crypto.randomUUID(),storeId:input.storeId,cameraId:input.cameraId ?? null,occupancyPercentage:percentage}}];"
+      },
+      "id": "validate",
+      "name": "Validate and Build Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MANAGER_NOTIFICATION_URL }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "content-type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ severity: $json.severity, message: $json.message, storeId: $json.storeId, correlationId: $json.correlationId }) }}",
+        "options": { "timeout": 10000 }
+      },
+      "id": "notify",
+      "name": "Notify Store Manager",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 0],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $('Validate and Build Alert').item.json }}",
+        "options": { "responseCode": 202 }
+      },
+      "id": "respond",
+      "name": "Return Accepted Result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [720, 0]
+    }
+  ],
+  "connections": {
+    "Protected Webhook": { "main": [[{ "node": "Validate and Build Alert", "type": "main", "index": 0 }]] },
+    "Validate and Build Alert": { "main": [[{ "node": "Notify Store Manager", "type": "main", "index": 0 }]] },
+    "Notify Store Manager": { "main": [[{ "node": "Return Accepted Result", "type": "main", "index": 0 }]] }
+  },
+  "pinData": {},
+  "settings": { "executionOrder": "v1", "saveDataErrorExecution": "all", "saveDataSuccessExecution": "all" },
+  "active": false,
+  "versionId": "2f469136-414c-478c-902a-4e51e14880a7",
+  "meta": { "templateCredsSetupCompleted": false },
+  "tags": []
+}

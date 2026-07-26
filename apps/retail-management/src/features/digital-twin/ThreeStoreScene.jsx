@@ -363,7 +363,11 @@ function addDynamicScene(parent, state, options, animated) {
     const cameraGroup = new THREE.Group();
     const mast = box(0.08, 1.6, 0.08, 0x475569, { metalness: 0.78, roughness: 0.22 });
     mast.position.y = 0.8;
-    const color = cameraData.status === 'online' ? STATUS_COLORS.healthy : STATUS_COLORS.critical;
+    const color = cameraData.status === 'online'
+      ? STATUS_COLORS.healthy
+      : cameraData.status === 'offline'
+        ? STATUS_COLORS.critical
+        : STATUS_COLORS.unknown;
     const housing = box(0.42, 0.25, 0.3, 0xe2e8f0, { metalness: 0.45, roughness: 0.28 });
     housing.position.y = 1.67;
     const lens = cylinder(0.07, 0.08, color, { emissive: color, emissiveIntensity: 1.15, castShadow: false });
@@ -451,7 +455,7 @@ export default function ThreeStoreScene({
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = lighting === 'night' ? 0.88 : 1.1;
     renderer.shadowMap.enabled = qualitySettings.shadows;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, qualitySettings.pixelRatio));
     renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:none';
     renderer.domElement.setAttribute('aria-label', 'Interactive 3D digital twin of the retail store');
@@ -545,12 +549,14 @@ export default function ThreeStoreScene({
     let visible = !document.hidden;
     const handleVisibility = () => { visible = !document.hidden; };
     document.addEventListener('visibilitychange', handleVisibility);
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
+    timer.connect(document);
     engineRef.current = { camera, renderer, controls, dynamicGroup, animated: [], cameraTween: null };
-    const render = () => {
+    const render = timestamp => {
       animationFrame = requestAnimationFrame(render);
       if (!visible) return;
-      const elapsed = clock.getElapsedTime();
+      timer.update(timestamp);
+      const elapsed = timer.getElapsed();
       if (!pausedRef.current) engineRef.current?.animated.forEach(({ kind, object, phase, ring }) => {
         if (kind === 'person') {
           object.position.y = Math.sin(elapsed * 2.1 + phase) * 0.022;
@@ -576,6 +582,7 @@ export default function ThreeStoreScene({
 
     return () => {
       cancelAnimationFrame(animationFrame);
+      timer.dispose();
       observer.disconnect();
       document.removeEventListener('visibilitychange', handleVisibility);
       renderer.domElement.removeEventListener('pointerup', handlePointerUp);

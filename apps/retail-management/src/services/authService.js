@@ -15,6 +15,9 @@ const MOCK_ADMIN = Object.freeze({
     'retail.inventory.manage',
     'retail.operations.manage',
     'retail.workflows.manage',
+    'automation:read',
+    'automation:execute',
+    'automation:manage',
   ],
 });
 
@@ -38,7 +41,11 @@ const safeUser = () => ({
 const parseSession = (value) => {
   try {
     const session = JSON.parse(value || 'null');
-    return session?.user?.id && session.user.role === 'ADMIN' ? session : null;
+    if (!session?.user?.id || session.user.role !== 'ADMIN') return null;
+    if (session.user.id === MOCK_ADMIN.id) {
+      return { ...session, user: safeUser() };
+    }
+    return session;
   } catch {
     return null;
   }

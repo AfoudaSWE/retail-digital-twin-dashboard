@@ -1,0 +1,26 @@
+{
+  "name": "automation-api",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/automation-api/src",
+  "projectType": "application",
+  "tags": ["type:app", "scope:retail", "platform:server"],
+  "targets": {
+    "serve": {
+      "executor": "nx:run-commands",
+      "options": { "command": "node --env-file-if-exists=apps/automation-api/.env --watch apps/automation-api/src/main.js" }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/apps/automation-api"],
+      "options": { "command": "node apps/automation-api/scripts/build.mjs" }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": { "command": "vitest run apps/automation-api/src" }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": { "command": "eslint apps/automation-api/src apps/automation-api/scripts" }
+    }
+  }
+}

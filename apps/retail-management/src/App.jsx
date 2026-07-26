@@ -18,7 +18,8 @@ import ConnectionsPage from './features/agent-workflows/pages/ConnectionsPage.js
 import ToolsPage from './features/agent-workflows/pages/ToolsPage.jsx';
 import WorkflowSettings from './features/agent-workflows/pages/WorkflowSettings.jsx';
 import LoginPage from './features/auth/LoginPage.jsx';
-import { PublicOnly, RequireAuth } from './features/auth/AuthGuards.jsx';
+import AutomationPage from './features/automation/AutomationPage.jsx';
+import { PublicOnly, RequireAuth, RequirePermission } from './features/auth/AuthGuards.jsx';
 
 // Public compatibility contract used by non-regression checks. Route composition below is unchanged.
 export const RETAIL_ROUTE_PATHS = [
@@ -26,6 +27,7 @@ export const RETAIL_ROUTE_PATHS = [
   '/agent-workflows/:workflowId', '/agent-workflows/:workflowId/executions',
   '/agent-workflows/:workflowId/settings', '/agent-tools', '/agent-connections', '/footfall',
   '/queues', '/sales', '/inventory', '/products', '/stores', '/alerts', '/settings',
+  '/automation',
 ];
 
 export default function App() {
@@ -38,6 +40,7 @@ export default function App() {
             <Route path="/" element={<CommandCenter />} />
             <Route path="/digital-twin" element={<DigitalTwin />} />
             <Route path="/ai-intelligence" element={<AIIntelligence />} />
+            <Route path="/automation" element={<RequirePermission permission="automation:read"><AutomationPage /></RequirePermission>} />
             <Route path="/agent-workflows" element={<WorkflowList />} />
             <Route path="/agent-workflows/new" element={<WorkflowEditor />} />
             <Route path="/agent-workflows/:workflowId" element={<WorkflowEditor />} />

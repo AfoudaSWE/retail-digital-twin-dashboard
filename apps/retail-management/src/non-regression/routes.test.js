@@ -6,6 +6,7 @@ const protectedRoutes = [
   '/agent-workflows/:workflowId', '/agent-workflows/:workflowId/executions',
   '/agent-workflows/:workflowId/settings', '/agent-tools', '/agent-connections', '/footfall',
   '/queues', '/sales', '/inventory', '/products', '/stores', '/alerts', '/settings',
+  '/automation',
 ];
 
 describe('protected Retail routes', () => {

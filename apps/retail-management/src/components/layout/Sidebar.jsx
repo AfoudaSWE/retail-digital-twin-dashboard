@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { path: '/', label: 'Command Center', icon: LayoutDashboard },
   { path: '/ai-intelligence', label: 'AI Intelligence', icon: BrainCircuit },
   { path: '/agent-workflows', label: 'Agent Workflows', icon: Workflow },
+  { path: '/automation', label: 'N8N', icon: N8nIcon, permission: 'automation:read' },
   { path: '/digital-twin', label: 'Live Digital Twin', icon: Map },
   { path: '/footfall', label: 'Footfall Analytics', icon: Footprints },
   { path: '/queues', label: 'Queue Analytics', icon: Users },
@@ -22,9 +23,34 @@ const NAV_ITEMS = [
   { path: '/settings', label: 'Settings', icon: Settings },
 ];
 
+function N8nIcon({ size = 18, className }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M5.2 7.1 9.1 12m1.8 0 3.3-4.2m1.7-.2 3 3.5m-8 1.8 3.2 3.6m1.9.2 3.1-3.9" />
+      <circle cx="4" cy="5.7" r="2.1" />
+      <circle cx="10" cy="12" r="2.1" />
+      <circle cx="15.2" cy="6.2" r="2.1" />
+      <circle cx="15.4" cy="17.9" r="2.1" />
+      <circle cx="20" cy="12" r="2.1" />
+    </svg>
+  );
+}
+
 export default function Sidebar({ mobile = false, onNavigate }) {
   const sidebarCollapsed = useAppStore(s => s.sidebarCollapsed);
   const toggleSidebar = useAppStore(s => s.toggleSidebar);
+  const permissions = useAppStore(s => s.authUser?.permissions || []);
 
   const isCollapsed = mobile ? false : sidebarCollapsed;
 
@@ -66,7 +92,7 @@ export default function Sidebar({ mobile = false, onNavigate }) {
           </p>
         )}
         <div className="space-y-0.5">
-          {NAV_ITEMS.map(item => (
+          {NAV_ITEMS.filter(item => !item.permission || permissions.includes(item.permission)).map(item => (
             <NavLink
               key={item.path}
               to={item.path}

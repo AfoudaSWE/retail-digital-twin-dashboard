@@ -4,8 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "nx serve retail-management",
+    "dev": "nx run-many -t serve --projects=retail-management,automation-api --parallel=2",
     "dev:retail": "nx serve retail-management",
+    "dev:api": "nx serve automation-api",
     "build": "nx run-many -t build --all",
     "build:retail": "nx build retail-management",
     "lint": "nx run-many -t lint --all",

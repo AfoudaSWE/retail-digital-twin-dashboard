@@ -1,6 +1,11 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAppStore } from '../../store/appStore';
-import { DIGITAL_TWIN_FEED, getDigitalTwinState, generateLiveEvents } from '../../services/mock/digitalTwinService';
+import { getDigitalTwinState } from '../../services/mock/digitalTwinService';
+import {
+  createRetailTrackingClient,
+  getRetailTrackingStoreId,
+  RETAIL_TRACKING_WS_URL,
+} from '../../services/retailTrackingService';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import ThreeStoreScene from './ThreeStoreScene.jsx';
 import { CAMERA_PRESETS, DEFAULT_LAYERS, STORE_ZONES } from './storeSceneConfig';
@@ -8,7 +13,7 @@ import { formatDuration } from '../../constants';
 import {
   Play, Pause, RotateCcw, ZoomIn, ZoomOut, Thermometer, Radio, Package,
   MapPin, X, LogIn, LogOut, CreditCard, AlertTriangle, ChevronRight,
-  Box, MousePointer2, Orbit, Users, Cpu, Gauge, Timer, Maximize2,
+  Box, MousePointer2, Orbit, Users, Maximize2,
   Sun, Moon, SlidersHorizontal, Eye, Focus, Layers3, Camera, Footprints,
   UserRound, UserCog, Activity, Boxes, ShieldAlert,
 } from 'lucide-react';
@@ -36,12 +41,25 @@ const LAYER_META = {
 
 export default function DigitalTwin() {
   const storeId = useAppStore(store => store.selectedStoreId);
+  const trackingStoreId = getRetailTrackingStoreId(storeId);
   const simulationPaused = useAppStore(store => store.simulationPaused);
   const toggleSimulation = useAppStore(store => store.toggleSimulation);
   const sceneContainerRef = useRef(null);
-  const [tick, setTick] = useState(0);
-  const [state, setState] = useState(null);
+  const pausedRef = useRef(simulationPaused);
+  const tracksByCameraRef = useRef(new Map());
+  const pathsByTrackRef = useRef(new Map());
+  const firstSeenByTrackRef = useRef(new Map());
+  const tracksFrameRef = useRef();
+  const [state, setState] = useState(() => createInitialLiveState(storeId));
   const [events, setEvents] = useState([]);
+  const [connectionStatus, setConnectionStatus] = useState('connecting');
+  const [connectionError, setConnectionError] = useState('');
+  const [socketTelemetry, setSocketTelemetry] = useState({
+    messageCount: 0,
+    lastType: 'none',
+    lastAt: null,
+    sourceStoreId: null,
+  });
   const [selectedObject, setSelectedObject] = useState(null);
   const [hoveredObject, setHoveredObject] = useState(null);
   const [zoom, setZoom] = useState(1);
@@ -53,26 +71,87 @@ export default function DigitalTwin() {
   const [cameraCommand, setCameraCommand] = useState({ preset: 'overview', nonce: 0 });
 
   useEffect(() => {
-    if (simulationPaused) return undefined;
-    const interval = setInterval(
-      () => setTick(current => (current + 1) % DIGITAL_TWIN_FEED.frameCount),
-      1000,
-    );
-    return () => clearInterval(interval);
+    pausedRef.current = simulationPaused;
   }, [simulationPaused]);
 
   useEffect(() => {
-    setState(getDigitalTwinState(storeId, tick));
-    setEvents(previous => [...generateLiveEvents(tick), ...previous].slice(0, 30));
-  }, [storeId, tick]);
+    tracksByCameraRef.current = new Map();
+    pathsByTrackRef.current = new Map();
+    firstSeenByTrackRef.current = new Map();
+    window.cancelAnimationFrame(tracksFrameRef.current);
+    setState(createInitialLiveState(storeId));
+    setEvents([]);
+    setConnectionError('');
+    setSocketTelemetry({ messageCount: 0, lastType: 'none', lastAt: null, sourceStoreId: null });
+
+    const disconnect = createRetailTrackingClient({
+      storeId: trackingStoreId,
+      onStatus: status => {
+        setConnectionStatus(status);
+        if (status === 'connected') setConnectionError('');
+      },
+      onError: setConnectionError,
+      onMessage: message => {
+        setSocketTelemetry(current => ({
+          messageCount: current.messageCount + 1,
+          lastType: message.type,
+          lastAt: message.timestamp ?? new Date().toISOString(),
+          sourceStoreId: message.storeId ?? current.sourceStoreId,
+        }));
+        if (message.type === 'subscribed') {
+          setConnectionStatus('live');
+          setConnectionError('');
+          return;
+        }
+        if (message.type === 'error') {
+          setConnectionError(message.message);
+          return;
+        }
+
+        if (message.type === 'occupancy.updated') {
+          setState(current => applyOccupancyUpdate(current, message));
+        } else if (message.type === 'tracks.updated') {
+          tracksByCameraRef.current.set(message.cameraId, message.tracks);
+          window.cancelAnimationFrame(tracksFrameRef.current);
+          tracksFrameRef.current = window.requestAnimationFrame(() => {
+            setState(current => applyTracksUpdate(
+              current,
+              tracksByCameraRef.current,
+              pathsByTrackRef.current,
+              firstSeenByTrackRef.current,
+              message.timestamp,
+            ));
+          });
+        } else if (message.type === 'camera.status') {
+          setState(current => applyCameraStatus(current, message));
+        }
+
+        const activity = createTrackingEvent(message);
+        if (activity) {
+          setEvents(previous => (
+            previous.some(event => event.id === activity.id)
+              ? previous
+              : [activity, ...previous].slice(0, 30)
+          ));
+        }
+      },
+    });
+    return () => {
+      window.cancelAnimationFrame(tracksFrameRef.current);
+      disconnect();
+    };
+  }, [storeId, trackingStoreId]);
 
   const handleReset = useCallback(() => {
-    setTick(0);
+    tracksByCameraRef.current = new Map();
+    pathsByTrackRef.current = new Map();
+    firstSeenByTrackRef.current = new Map();
+    setState(createInitialLiveState(storeId));
     setSelectedObject(null);
     setZoom(1);
     setEvents([]);
     setCameraCommand(current => ({ preset: 'overview', nonce: current.nonce + 1 }));
-  }, []);
+  }, [storeId]);
   const handleObjectSelect = useCallback(object => setSelectedObject(object), []);
   const handleObjectHover = useCallback(object => setHoveredObject(object), []);
   const toggleLayer = useCallback(name => setLayers(current => ({ ...current, [name]: !current[name] })), []);
@@ -89,10 +168,18 @@ export default function DigitalTwin() {
       <p className="text-sm text-[var(--muted-foreground)]">Loading store digital twin…</p>
     </div>
   );
-  const checkout = state.zoneOccupancy.checkout_1;
-  const averageFps = state.cameras.length
-    ? state.cameras.reduce((sum, cameraItem) => sum + cameraItem.fps, 0) / state.cameras.length
-    : 0;
+  const trackedPeople = state.customers.length + state.staff.length;
+  const onlineCameras = state.cameras.filter(cameraItem => cameraItem.status === 'online').length;
+  const offlineCameras = state.cameras.filter(cameraItem => cameraItem.status === 'offline').length;
+  const checkoutWaits = state.posTerminals.map(terminal => terminal.avgWait).filter(Number.isFinite);
+  const averageWait = checkoutWaits.length
+    ? checkoutWaits.reduce((total, wait) => total + wait, 0) / checkoutWaits.length
+    : null;
+  const liveStayDurations = state.customers.map(customer => customer.visitDuration).filter(Number.isFinite);
+  const averageStay = liveStayDurations.length
+    ? liveStayDurations.reduce((total, duration) => total + duration, 0) / liveStayDurations.length
+    : null;
+  const isLive = connectionStatus === 'live';
 
   return (
     <div className="flex h-[calc(100dvh-5rem)] flex-col overflow-y-auto lg:h-[calc(100dvh-6.5rem)] xl:overflow-hidden">
@@ -101,11 +188,11 @@ export default function DigitalTwin() {
       </div>
 
       <div data-tour="twin-controls" className="mb-3 flex shrink-0 flex-wrap items-center gap-2">
-        <ControlButton onClick={toggleSimulation} active={!simulationPaused} label={simulationPaused ? 'Resume replay' : 'Pause live replay'}>
+        <ControlButton onClick={toggleSimulation} active={!simulationPaused} label={simulationPaused ? 'Resume live updates' : 'Pause live updates'}>
           {simulationPaused ? <Play size={13} /> : <Pause size={13} />}
           {simulationPaused ? 'Resume' : 'Pause live'}
         </ControlButton>
-        <ControlButton onClick={handleReset} label="Reset replay and camera"><RotateCcw size={13} /> Reset</ControlButton>
+        <ControlButton onClick={handleReset} label="Clear live tracks and reset camera"><RotateCcw size={13} /> Reset</ControlButton>
         <div className="ui-button overflow-hidden p-0" aria-label="Scene zoom controls">
           <button onClick={() => setZoom(value => Math.max(0.65, value - 0.1))} className="p-2 hover:text-orange-500" aria-label="Zoom out"><ZoomOut size={13} /></button>
           <span className="min-w-10 text-center text-[11px] text-[var(--muted-foreground)]">{Math.round(zoom * 100)}%</span>
@@ -143,28 +230,49 @@ export default function DigitalTwin() {
         <button onClick={enterFullscreen} className="ui-button ml-auto p-2" aria-label="View scene full screen"><Maximize2 size={14} /></button>
       </div>
 
-      <div data-tour="twin-health" className="mb-3 grid shrink-0 grid-cols-2 gap-2 lg:grid-cols-4">
-        <FeedMetric icon={Users} label="Inside now" value={state.totalInside} detail={`+${state.storeMetrics.entries_last_interval} in · ${state.storeMetrics.exits_last_interval} out`} />
-        <FeedMetric icon={Timer} label="Checkout queue" value={checkout?.queueLength ?? 0} detail={`${Math.round(checkout?.avgWait ?? 0)}s average wait`} alert={(checkout?.queueLength ?? 0) >= 4} />
-        <FeedMetric icon={Cpu} label="Edge inference" value={`${state.systemHealth.inference_latency_ms.toFixed(1)} ms`} detail={`${state.systemHealth.gpu_utilization_pct.toFixed(1)}% GPU`} />
-        <FeedMetric icon={Gauge} label="Camera stream" value={`${state.cameras.filter(cameraItem => cameraItem.status === 'online').length}/${state.cameras.length} online`} detail={`${averageFps.toFixed(1)} average FPS`} />
+      <div data-tour="twin-health" className="mb-3 grid shrink-0 grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <FeedMetric icon={Users} label="Inside now" value={state.totalInside} detail="Current store occupancy" />
+        <FeedMetric
+          icon={Footprints}
+          label="Avg stay time"
+          value={averageStay == null ? '—' : formatDuration(averageStay)}
+          detail={liveStayDurations.length ? `${liveStayDurations.length} live WebSocket track${liveStayDurations.length === 1 ? '' : 's'}` : 'Waiting for person tracks'}
+        />
+        <CombinedFeedMetric
+          icon={Activity}
+          label="Customer flow"
+          values={[
+            { label: 'Avg wait', value: averageWait == null ? '—' : formatDuration(averageWait) },
+            { label: 'Entries', value: state.storeMetrics.entries_last_interval },
+            { label: 'Exits', value: state.storeMetrics.exits_last_interval },
+          ]}
+        />
+        <CombinedFeedMetric
+          icon={Camera}
+          label="Camera health"
+          alert={offlineCameras > 0}
+          values={[
+            { label: 'Online', value: onlineCameras, tone: 'text-emerald-500' },
+            { label: 'Offline', value: offlineCameras, tone: offlineCameras > 0 ? 'text-red-500' : 'text-[var(--foreground)]' },
+          ]}
+        />
       </div>
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_310px]">
         <section ref={sceneContainerRef} data-tour="twin-scene" className="glass relative min-h-[480px] overflow-hidden rounded-xl border-[var(--border)] bg-slate-950 xl:min-h-0">
           <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-2 rounded-lg border border-white/10 bg-slate-950/75 px-3 py-2 backdrop-blur-md">
             <span className="relative flex h-2 w-2">
-              {!simulationPaused && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />}
-              <span className={`relative inline-flex h-2 w-2 rounded-full ${simulationPaused ? 'bg-zinc-500' : 'bg-emerald-400'}`} />
+              {isLive && !simulationPaused && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />}
+              <span className={`relative inline-flex h-2 w-2 rounded-full ${simulationPaused ? 'bg-zinc-500' : isLive ? 'bg-emerald-400' : 'bg-amber-400'}`} />
             </span>
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white">Live spatial operations</p>
-              <p className="text-[9px] text-slate-400">{new Date(state.timestamp).toLocaleTimeString('en-EG')} · Demo replay</p>
+              <p className="text-[9px] text-slate-400">{formatTimestamp(state.timestamp)} · {simulationPaused ? 'View paused' : connectionLabel(connectionStatus)}</p>
             </div>
           </div>
           <div className="pointer-events-none absolute right-3 top-3 z-10 rounded-lg border border-white/10 bg-slate-950/75 px-3 py-2 text-right backdrop-blur-md">
             <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-cyan-300">{state.floorPlan.map_id}</p>
-            <p className="mt-0.5 text-[9px] text-slate-400">Frame {state.frameIndex + 1}/{state.frameCount} · {state.floorPlan.width_m} × {state.floorPlan.height_m} m</p>
+            <p className="mt-0.5 text-[9px] text-slate-400">{trackedPeople} tracks · {state.floorPlan.width_m} × {state.floorPlan.height_m} m</p>
           </div>
 
           <ThreeStoreScene
@@ -197,12 +305,17 @@ export default function DigitalTwin() {
           <SceneLegend layers={layers} />
 
           <div data-tour="twin-replay" className="absolute inset-x-3 bottom-3 z-10 rounded-lg border border-white/10 bg-slate-950/80 px-3 py-2 backdrop-blur-md sm:left-auto sm:w-[360px]">
-            <div className="mb-1.5 flex items-center justify-between text-[9px] text-slate-400">
-              <span>{new Date(DIGITAL_TWIN_FEED.startTime).toLocaleTimeString('en-EG')}</span>
-              <span className="font-medium text-slate-200">1-hour source · 1s replay</span>
-              <span>{new Date(DIGITAL_TWIN_FEED.endTime).toLocaleTimeString('en-EG')}</span>
+            <div className="flex items-center gap-2 text-[9px]">
+              <Radio size={11} className={isLive ? 'text-emerald-400' : 'text-amber-400'} />
+              <span className="font-medium text-slate-200">{connectionLabel(connectionStatus)}</span>
+              <span className="ml-auto truncate text-slate-400" title={`${RETAIL_TRACKING_WS_URL} · ${trackingStoreId}`}>{trackingStoreId}</span>
             </div>
-            <input type="range" min="0" max={DIGITAL_TWIN_FEED.frameCount - 1} value={state.frameIndex} onChange={event => setTick(Number(event.target.value))} className="h-1 w-full cursor-pointer accent-cyan-400" aria-label="Camera feed replay position" />
+            <p className="mt-1 truncate text-[9px] text-slate-400">
+              Received {socketTelemetry.messageCount} · Last: <span className="text-cyan-300">{socketTelemetry.lastType}</span>
+              {socketTelemetry.sourceStoreId ? ` · ${socketTelemetry.sourceStoreId}` : ''}
+              {socketTelemetry.lastAt ? ` · ${formatTimestamp(socketTelemetry.lastAt)}` : ''}
+            </p>
+            {connectionError && <p className="mt-1 truncate text-[9px] text-red-300" title={connectionError}>{connectionError}</p>}
           </div>
         </section>
 
@@ -219,7 +332,7 @@ export default function DigitalTwin() {
             <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-3">
               <Activity size={13} className="text-emerald-500" />
               <h3 className="text-sm font-semibold text-[var(--foreground)]">Live activity</h3>
-              <span className="ml-auto rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-emerald-500">Replay feed</span>
+              <span className={`ml-auto rounded-full px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider ${isLive ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500'}`}>{connectionLabel(connectionStatus)}</span>
             </div>
             <div className="no-scrollbar min-h-0 flex-1 space-y-1 overflow-y-auto p-2.5">
               {events.length === 0 && <p className="px-2 py-8 text-center text-[11px] text-[var(--muted-foreground)]">Waiting for a movement or store event…</p>}
@@ -238,6 +351,207 @@ export default function DigitalTwin() {
       </div>
     </div>
   );
+}
+
+function createInitialLiveState(storeId) {
+  const baseline = getDigitalTwinState(storeId, 0);
+  const zoneOccupancy = Object.fromEntries(
+    Object.entries(baseline.zoneOccupancy).map(([id, zone]) => [id, {
+      ...zone,
+      currentCount: 0,
+      utilization: 0,
+      heatmapIntensity: 0,
+      attractionCount: 0,
+      queueLength: 0,
+      avgWait: 0,
+      staffPresent: null,
+      alerts: [],
+    }]),
+  );
+
+  return {
+    ...baseline,
+    customers: [],
+    staff: [],
+    zoneOccupancy,
+    cameras: baseline.cameras.map(cameraItem => ({ ...cameraItem, status: 'unknown', fps: 0 })),
+    totalInside: 0,
+    storeMetrics: {
+      ...baseline.storeMetrics,
+      current_occupancy: 0,
+      entries_last_interval: 0,
+      exits_last_interval: 0,
+    },
+    alerts: [],
+    storeId,
+    timestamp: null,
+  };
+}
+
+function applyOccupancyUpdate(state, message) {
+  return {
+    ...state,
+    totalInside: message.currentOccupancy,
+    storeMetrics: {
+      ...state.storeMetrics,
+      current_occupancy: message.currentOccupancy,
+      entries_last_interval: message.entered,
+      exits_last_interval: message.exited,
+    },
+    timestamp: message.timestamp,
+  };
+}
+
+function applyTracksUpdate(state, tracksByCamera, pathsByTrack, firstSeenByTrack, timestamp) {
+  const visibleTracks = new Map();
+  tracksByCamera.forEach((tracks, cameraId) => {
+    tracks.forEach(track => visibleTracks.set(track.trackId, { ...track, cameraId }));
+  });
+
+  const frameTime = Number.isNaN(Date.parse(timestamp)) ? Date.now() : Date.parse(timestamp);
+  const visibleTrackIds = new Set(visibleTracks.keys());
+  firstSeenByTrack.forEach((_value, trackId) => {
+    if (!visibleTrackIds.has(trackId)) firstSeenByTrack.delete(trackId);
+  });
+
+  const customers = [...visibleTracks.values()].map(track => {
+    if (!firstSeenByTrack.has(track.trackId)) firstSeenByTrack.set(track.trackId, frameTime);
+    const position = toFloorPosition(track, state.floorPlan);
+    const previousPath = pathsByTrack.get(track.trackId) ?? [];
+    const lastPoint = previousPath.at(-1);
+    const nextPoint = { x: position.x, y: position.y };
+    const positionChanged = !lastPoint || lastPoint.x !== position.x || lastPoint.y !== position.y;
+    const pathTrace = positionChanged ? [...previousPath, nextPoint].slice(-30) : previousPath;
+    pathsByTrack.set(track.trackId, pathTrace);
+
+    const before = pathTrace.at(-2);
+    const heading = before
+      ? Math.atan2(position.y - before.y, position.x - before.x) * (180 / Math.PI)
+      : 0;
+
+    return {
+      id: track.trackId,
+      reidHash: `track-${track.trackId}`,
+      x: position.x,
+      y: position.y,
+      zone: findTrackZone(position.x, position.y),
+      velocity: before ? Math.hypot(position.x - before.x, position.y - before.y) : 0,
+      heading,
+      confidence: track.confidence,
+      sourceCamera: track.cameraId,
+      isStaff: false,
+      demographics: null,
+      willPurchase: null,
+      pathTrace,
+      visitDuration: Math.max(0, (frameTime - firstSeenByTrack.get(track.trackId)) / 1000),
+      zonesVisited: 0,
+      queueStatus: null,
+    };
+  });
+
+  const zoneCounts = Object.fromEntries(STORE_ZONES.map(zone => [zone.id, 0]));
+  customers.forEach(person => {
+    if (person.zone in zoneCounts) zoneCounts[person.zone] += 1;
+  });
+  const zoneOccupancy = Object.fromEntries(
+    Object.entries(state.zoneOccupancy).map(([id, zone]) => {
+      const currentCount = zoneCounts[id] ?? 0;
+      return [id, {
+        ...zone,
+        currentCount,
+        utilization: Math.round((currentCount / Math.max(zone.capacity, 1)) * 100),
+        heatmapIntensity: Math.min(1, currentCount / Math.max(zone.capacity, 1)),
+        queueLength: id === 'checkout_1' ? currentCount : zone.queueLength,
+      }];
+    }),
+  );
+
+  const reportingCameraIds = new Set([...tracksByCamera.keys()]);
+  const cameras = state.cameras.map(cameraItem => (
+    reportingCameraIds.has(cameraItem.id) ? { ...cameraItem, status: 'online' } : cameraItem
+  ));
+  reportingCameraIds.forEach(cameraId => {
+    if (!cameras.some(cameraItem => cameraItem.id === cameraId)) {
+      cameras.push({ id: cameraId, zone: 'unknown', status: 'online', fps: 0, homographyId: 'not-provided', x: 12, y: 9 });
+    }
+  });
+
+  return { ...state, customers, staff: [], zoneOccupancy, cameras, timestamp };
+}
+
+function toFloorPosition(track, floorPlan) {
+  const normalized = track.x >= 0 && track.x <= 1 && track.y >= 0 && track.y <= 1;
+  if (!normalized) return { x: track.x, y: track.y };
+  return {
+    x: track.x * floorPlan.width_m,
+    y: track.y * floorPlan.height_m,
+  };
+}
+
+function applyCameraStatus(state, message) {
+  const cameras = state.cameras.map(cameraItem => (
+    cameraItem.id === message.cameraId ? { ...cameraItem, status: message.status } : cameraItem
+  ));
+  if (!cameras.some(cameraItem => cameraItem.id === message.cameraId)) {
+    cameras.push({
+      id: message.cameraId,
+      zone: 'unknown',
+      status: message.status,
+      fps: 0,
+      homographyId: 'not-provided',
+      x: 12,
+      y: 9,
+    });
+  }
+  return { ...state, cameras, timestamp: message.timestamp };
+}
+
+function findTrackZone(x, y) {
+  return STORE_ZONES.find(zone => (
+    x >= zone.x && x <= zone.x + zone.w && y >= zone.y && y <= zone.y + zone.h
+  ))?.id ?? 'unknown';
+}
+
+function createTrackingEvent(message) {
+  if (message.type === 'crossing.detected') {
+    const entering = message.direction === 'ENTER';
+    return {
+      id: message.eventId,
+      type: entering ? 'customer_enter' : 'customer_exit',
+      message: `Track ${message.trackId} ${entering ? 'entered' : 'exited'} via ${message.cameraId}`,
+      timestamp: message.timestamp,
+    };
+  }
+  if (message.type === 'occupancy.updated' && (message.entered > 0 || message.exited > 0)) {
+    return {
+      id: `occupancy-${message.cameraId}-${message.timestamp}`,
+      type: message.entered > 0 ? 'customer_enter' : 'customer_exit',
+      message: `Occupancy is now ${message.currentOccupancy} (+${message.entered} in · ${message.exited} out)`,
+      timestamp: message.timestamp,
+    };
+  }
+  if (message.type === 'camera.status') {
+    return {
+      id: `camera-${message.cameraId}-${message.timestamp}`,
+      type: 'camera_status',
+      message: `Camera ${message.cameraId} is ${message.status}`,
+      timestamp: message.timestamp,
+    };
+  }
+  return null;
+}
+
+function connectionLabel(status) {
+  if (status === 'live') return 'Live';
+  if (status === 'connected') return 'Subscribing';
+  if (status === 'disconnected') return 'Disconnected';
+  return 'Connecting';
+}
+
+function formatTimestamp(timestamp) {
+  if (!timestamp) return 'Waiting for data';
+  const date = new Date(timestamp);
+  return Number.isNaN(date.getTime()) ? 'Waiting for data' : date.toLocaleTimeString('en-EG');
 }
 
 function resolveSelectedData(selection, state) {
@@ -317,6 +631,25 @@ function FeedMetric({ icon: Icon, label, value, detail, alert = false }) {
     <div className={`glass rounded-xl border px-3.5 py-2.5 ${alert ? 'border-amber-500/35 bg-amber-500/5' : 'border-[var(--border)]'}`}>
       <div className="flex items-center gap-2"><div className={`grid h-6 w-6 place-items-center rounded-lg ${alert ? 'bg-amber-500/15 text-amber-500' : 'bg-cyan-500/10 text-cyan-600'}`}><Icon size={13} /></div><p className="text-[9px] font-medium uppercase tracking-wider text-[var(--muted-foreground)]">{label}</p></div>
       <div className="mt-1 flex items-baseline gap-2"><p className="text-base font-semibold text-[var(--foreground)]">{value}</p><p className="truncate text-[9px] text-[var(--muted-foreground)]">{detail}</p></div>
+    </div>
+  );
+}
+
+function CombinedFeedMetric({ icon: Icon, label, values, alert = false }) {
+  return (
+    <div className={`glass rounded-xl border px-3.5 py-2.5 ${alert ? 'border-amber-500/35 bg-amber-500/5' : 'border-[var(--border)]'}`}>
+      <div className="flex items-center gap-2">
+        <div className={`grid h-6 w-6 place-items-center rounded-lg ${alert ? 'bg-amber-500/15 text-amber-500' : 'bg-cyan-500/10 text-cyan-600'}`}><Icon size={13} /></div>
+        <p className="text-[9px] font-medium uppercase tracking-wider text-[var(--muted-foreground)]">{label}</p>
+      </div>
+      <div className="mt-2 grid grid-flow-col auto-cols-fr divide-x divide-[var(--border)]">
+        {values.map(item => (
+          <div key={item.label} className="min-w-0 px-2 first:pl-0 last:pr-0">
+            <p className={`truncate text-base font-semibold ${item.tone || 'text-[var(--foreground)]'}`}>{item.value}</p>
+            <p className="truncate text-[8px] uppercase tracking-wider text-[var(--muted-foreground)]">{item.label}</p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

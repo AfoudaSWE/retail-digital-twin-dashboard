@@ -20,3 +20,9 @@ export function PublicOnly({ children }) {
   }
   return children;
 }
+
+export function RequirePermission({ permission, children }) {
+  const user = useAppStore(state => state.authUser);
+  if (!user?.permissions?.includes(permission)) return <Navigate to="/" replace />;
+  return children;
+}
